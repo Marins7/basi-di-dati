@@ -1,72 +1,128 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Basi di dati – Dispensa di studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-@page{size:A4;margin:18mm 17mm 20mm 17mm}
+:root{--deep:#0d1f17;--mint:#b8f5d0;--mint2:#5fd394;--ink:#14181b;--mut:#5d656c;--line:#dfe3e6;--soft:#f4f6f7;--exbg:#f2fbf6;--red:#d9534a}
+@page{size:A4;margin:20mm 18mm 22mm 18mm;
+  @bottom-left{content:"Basi di dati · Dispensa di studio";font:8pt Inter,sans-serif;color:#8a9399}
+  @bottom-right{content:counter(page);font:700 9pt "Space Grotesk",sans-serif;color:#14181b}}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+@page opener{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
 *{box-sizing:border-box}
-body{font:10.5pt/1.55 Inter,"DejaVu Sans",sans-serif;color:#111;margin:0}
-h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1}
-h1{font-size:30pt;margin:0 0 6mm}
-h2{font-size:15pt;margin:9mm 0 2.5mm;break-after:avoid}
-h3{font-size:12pt;margin:5mm 0 1.5mm;break-after:avoid}
+body{font:10.2pt/1.58 Inter,sans-serif;color:var(--ink);margin:0}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.12;letter-spacing:-.01em}
 p{margin:0 0 2.6mm}
-ul,ol{margin:0 0 2.6mm;padding-left:6mm}
-li{margin-bottom:1mm}
+ul,ol{margin:0 0 2.8mm;padding-left:5.5mm}
+li{margin-bottom:1.1mm}
+li::marker{color:var(--mint2);font-weight:700}
 b,strong{font-weight:650}
-code,pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt}
-code{background:#f1f1f1;padding:0 3px;border-radius:3px}
-pre{background:#f4f4f4;border-left:3px solid #111;padding:3mm 4mm;margin:2mm 0 3mm;white-space:pre-wrap;break-inside:avoid}
-table{border-collapse:collapse;margin:1.5mm 0 3mm;font-size:9.2pt;break-inside:avoid}
-th,td{border:1px solid #cfcfcf;padding:1.2mm 2.6mm;text-align:left;vertical-align:top}
-th{background:#111;color:#fff;font-weight:600}
-td.n{color:#999;font-style:italic}
-caption{caption-side:top;text-align:left;font-weight:700;font-family:"Space Grotesk";padding-bottom:1mm;font-size:9.5pt}
-.tabs{display:flex;gap:6mm;flex-wrap:wrap;align-items:flex-start}
-.ex{border:1.5px solid #111;border-radius:3mm;padding:3mm 4.5mm 1.5mm;margin:2.5mm 0 4.5mm;break-inside:avoid;position:relative}
-.ex::before{content:"Esempio";display:inline-block;background:#b8f5d0;font-family:"Space Grotesk";font-weight:700;font-size:8.5pt;padding:.6mm 2.6mm;border-radius:99px;margin-bottom:2mm}
-.ex.err::before{content:"Esempio errato"}
-.key{background:#b8f5d0;padding:2.5mm 4mm;border-radius:2mm;margin:2mm 0 4mm;break-inside:avoid}
-.key b:first-child{font-family:"Space Grotesk"}
-.part{break-before:page;background:#b8f5d0;margin:0 0 6mm;padding:12mm 8mm 9mm;border-radius:3mm}
-.part .num{font-family:"Space Grotesk";font-weight:700;font-size:54pt;line-height:.85}
-.part h1{margin:3mm 0 2mm}
-.part p{margin:0;font-size:10pt}
-.quiz{break-inside:avoid;margin:9mm 0 0;background:#111;color:#fff;border-radius:3mm;padding:7mm 8mm}
-.quiz .disp{font-size:17pt;font-weight:700;margin-bottom:2mm}
-.quiz p{margin:0 0 2mm;color:#ddd}
-.quiz a{display:inline-block;background:#b8f5d0;color:#111;text-decoration:none;font-weight:700;padding:2mm 5mm;border-radius:99px;margin-top:1mm}
-.quiz small{display:block;color:#aaa;margin-top:2mm;font-size:8.5pt;word-break:break-all}
-u{text-decoration-thickness:1.5px}
-.cover{height:240mm;display:flex;flex-direction:column;justify-content:space-between}
-.cover .band{background:#b8f5d0;border-radius:4mm;padding:16mm 12mm}
-.cover h1{font-size:38pt;margin:0 0 5mm}
-.toc{columns:2;column-gap:10mm;font-size:10pt}
-.toc div{break-inside:avoid;margin-bottom:4mm}
-.toc b{font-family:"Space Grotesk";display:block;font-size:11pt}
-.arrow{font-family:"Space Grotesk";font-weight:700}
-.sym{font-family:"DejaVu Sans",sans-serif}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+u{text-decoration-color:var(--mint2);text-decoration-thickness:1.6px;text-underline-offset:2px}
+
+/* copertina */
+.cover{page:cover;height:296mm;background:var(--deep);color:#eef6f1;position:relative;overflow:hidden;padding:26mm 22mm 22mm;display:flex;flex-direction:column}
+.cover .blob1{position:absolute;right:-60mm;top:-50mm;width:170mm;height:170mm;border-radius:50%;background:var(--mint)}
+.cover .blob2{position:absolute;right:30mm;top:30mm;width:44mm;height:44mm;border-radius:50%;border:2.2mm solid var(--mint2)}
+.cover .grid{position:absolute;right:22mm;bottom:58mm;display:grid;grid-template-columns:repeat(8,7mm);gap:2.2mm;opacity:.55}
+.cover .grid i{height:7mm;border-radius:1.6mm;background:#1f4231}
+.cover .grid i.on{background:var(--mint2)}
+.cover .lbl{position:relative;font:700 10pt "Space Grotesk";color:var(--deep);background:#fff;display:inline-block;padding:1.5mm 4mm;border-radius:99px;align-self:flex-start}
+.cover h1{position:relative;font-size:42pt;margin:70mm 0 7mm;color:#fff;max-width:118mm}
+.cover h1 span{color:var(--mint)}
+.cover .sub{position:relative;font-size:12.5pt;color:#c4d8cb;max-width:120mm;margin:0}
+.cover .stats{position:relative;margin-top:auto;display:flex;gap:14mm;border-top:1px solid #2b4a3a;padding-top:7mm}
+.cover .stats div{font-size:9.5pt;color:#a9c3b3}
+.cover .stats b{display:block;font:700 26pt "Space Grotesk";color:#fff;line-height:1}
+.cover .src{position:relative;font-size:8pt;color:#86a393;margin-top:6mm}
+
+/* indice */
+.toc{break-before:page}
+.toc h2{font-size:26pt;margin:0 0 8mm;display:block}
+.toc .row{display:grid;grid-template-columns:13mm 1fr 12mm;gap:4mm;align-items:start;padding:4mm 0;border-top:1px solid var(--line);break-inside:avoid}
+.toc .row:last-of-type{border-bottom:1px solid var(--line)}
+.toc .n{font:700 20pt "Space Grotesk";color:var(--mint2);line-height:1}
+.toc .t{font:700 12.5pt "Space Grotesk"}
+.toc .d{font-size:9pt;color:var(--mut);margin-top:1mm}
+.toc .pg{font:700 12pt "Space Grotesk";text-align:right}
+.toc .how{margin-top:9mm;background:var(--soft);border-radius:3mm;padding:5mm 6mm;font-size:9.2pt;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.toc .how b{display:block;font-family:"Space Grotesk";font-size:10.5pt;margin-bottom:1.5mm}
+.chip{display:inline-block;font:700 7.5pt "Space Grotesk";padding:.5mm 2.4mm;border-radius:99px;background:var(--mint);color:var(--deep)}
+.chip.err{background:#ffd9d5;color:#7a1d17}
+.chip.key{background:var(--deep);color:var(--mint)}
+
+/* apertura di parte */
+.opener{page:opener;height:296mm;break-before:page;break-after:page;background:var(--mint);color:var(--deep);position:relative;overflow:hidden;padding:24mm 22mm;display:flex;flex-direction:column}
+.opener .ring{position:absolute;right:-40mm;bottom:-40mm;width:150mm;height:150mm;border-radius:50%;background:rgba(255,255,255,.4)}
+.opener .ring2{position:absolute;right:28mm;bottom:28mm;width:36mm;height:36mm;border-radius:50%;background:var(--deep)}
+.opener .of{font:700 10pt "Space Grotesk";letter-spacing:.02em}
+.opener .num{font:700 150pt "Space Grotesk";line-height:.8;margin-top:28mm}
+.opener h1{font-size:32pt;margin:8mm 0 4mm;max-width:150mm}
+.opener p.dsc{font-size:12pt;max-width:130mm;color:#1f3d2d;margin:0}
+.opener .secs{position:relative;margin-top:12mm;columns:2;column-gap:10mm;font-size:10pt;max-width:140mm}
+.opener .secs div{break-inside:avoid;padding:1.6mm 0;border-top:1px solid rgba(13,31,23,.2)}
+.opener .secs b{font-family:"Space Grotesk";margin-right:2mm}
+
+/* titoli */
+h2{font-size:16pt;margin:9mm 0 3mm;break-after:avoid;break-inside:avoid}
+h2 .sn{display:inline-block;margin-right:2.5mm;font:700 10pt "Space Grotesk";background:var(--deep);color:var(--mint);border-radius:2mm;padding:.8mm 2.2mm;position:relative;top:-1mm}
+h3{font-size:12pt;margin:5.5mm 0 2mm;break-after:avoid;padding-left:3mm;border-left:3px solid var(--mint2)}
+
+/* codice */
+code,pre{font-family:"JetBrains Mono",monospace}
+code{font-size:8.6pt;background:var(--soft);border:1px solid var(--line);padding:0 1.2mm;border-radius:1.2mm}
+pre{font-size:8.5pt;line-height:1.55;background:#13181c;color:#e6edf1;border-radius:2.5mm;padding:3.5mm 4.5mm;margin:2.2mm 0 3.4mm;white-space:pre-wrap;break-inside:avoid}
+pre .kw{color:#7fe3aa;font-weight:600}
+pre .st{color:#ffd27a}
+pre .cm{color:#7e8d96;font-style:italic}
+
+/* tabelle */
+table{border-collapse:separate;border-spacing:0;margin:1.8mm 0 3.4mm;font-size:8.9pt;break-inside:avoid;border:1px solid var(--line);border-radius:2.2mm;overflow:hidden;background:#fff}
+th,td{padding:1.4mm 3mm;text-align:left;vertical-align:top}
+th{background:var(--deep);color:#fff;font-weight:600;font-size:8.4pt}
+tr:nth-child(even) td{background:#f6f8f9}
+td{border-top:1px solid #eceff1}
+td.n,.n{color:#9aa0a6!important;font-style:italic}
+.toc .n{color:var(--mint2)!important;font-style:normal}
+caption{caption-side:top;text-align:left;font:700 9pt "Space Grotesk";padding:0 0 1.2mm .5mm;color:var(--deep)}
+.tabs{display:flex;gap:5mm;flex-wrap:wrap;align-items:flex-start}
+.tabs .arrow{align-self:center;font:700 16pt "Space Grotesk";color:var(--mint2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+
+/* riquadri */
+.ex{background:var(--exbg);border:1px solid #cdeedb;border-left:1.6mm solid var(--mint2);border-radius:0 3mm 3mm 0;padding:3.2mm 5mm 1.2mm;margin:2.6mm 0 4.8mm;break-inside:avoid}
+.ex::before{content:"Esempio";display:inline-block;background:var(--mint);color:var(--deep);font:700 8pt "Space Grotesk";padding:.5mm 2.6mm;border-radius:99px;margin-bottom:2mm}
+.ex.err{background:#fff6f5;border-color:#f5d3cf;border-left-color:var(--red)}
+.ex.err::before{content:"Esempio errato";background:#ffd9d5;color:#7a1d17}
+.key{background:var(--deep);color:#e8f3ec;padding:3.4mm 5mm;border-radius:3mm;margin:2.4mm 0 4.4mm;break-inside:avoid}
+.key b:first-child{color:var(--mint);font-family:"Space Grotesk"}
+.key code{background:#1a3528;border-color:#2b5340;color:var(--mint)}
+
+/* quiz */
+.quiz{break-inside:avoid;margin:10mm 0 0;background:var(--deep);color:#fff;border-radius:4mm;padding:7mm 8mm;position:relative;overflow:hidden}
+.quiz::after{content:"";position:absolute;right:-18mm;top:-18mm;width:55mm;height:55mm;border-radius:50%;background:var(--mint)}
+.quiz .disp{position:relative;font-size:17pt;font-weight:700;margin:0 0 2mm;max-width:115mm}
+.quiz p{position:relative;margin:0 0 3mm;color:#c4d8cb;max-width:115mm}
+.quiz a{position:relative;display:inline-block;background:var(--mint);color:var(--deep);text-decoration:none;font:700 10pt "Space Grotesk";padding:2.2mm 6mm;border-radius:99px}
+.quiz small{position:relative;display:block;color:#86a393;margin-top:2.5mm;font-size:8pt}
+.refs{margin-top:12mm;border-top:1px solid var(--line);padding-top:4mm;font-size:8.5pt;color:var(--mut)}
 </style></head><body>
 
 <section class="cover">
- <div class="band">
-  <div class="disp" style="font-weight:700;font-size:12pt;margin-bottom:8mm">Dispensa di studio</div>
-  <h1>Basi di dati:<br>dal sistema informativo<br>a SQL avanzato e alle viste</h1>
-  <p style="font-size:12pt;max-width:140mm">Tutte le lezioni riunite in ordine di apprendimento. Ogni spiegazione è seguita da un esempio; alla fine di ogni parte c'è il link a un quiz di 10 domande a crocette che cambia a ogni tentativo.</p>
- </div>
- <div>
-  <h2 style="margin-top:0">Indice</h2>
-  <div class="toc">
-   <div><b>1 · Sistemi informativi e basi di dati</b>Sistemi informativi e informatici · Dato e informazione · DBMS · Modelli dei dati · Architettura a tre livelli</div>
-   <div><b>2 · Il modello relazionale</b>Relazioni e tabelle · Valori nulli · Vincoli di integrità · Chiavi · Integrità referenziale</div>
-   <div><b>3 · Algebra relazionale e join</b>Linguaggi · Operatori insiemistici · Ridenominazione · Selezione e proiezione · Join naturale, esterno, semijoin, theta-join</div>
-   <div><b>4 · SQL: definizione dei dati e vincoli</b>Standard · Domini · create table · Vincoli intra e interrelazionali · alter e drop</div>
-   <div><b>5 · SQL: interrogazioni</b>select-from-where · like · Valori nulli · Traduzione in algebra · Duplicati · Join esplicito</div>
-   <div><b>6 · SQL: aggregati, operatori insiemistici e query nidificate</b>count, sum, avg, max, min · group by e having · union, intersect, except · any, all, exists, in · Caso di studio</div>
-   <div><b>7 · SQL: operazioni sui dati</b>insert · update · delete · delete e drop</div>
-   <div><b>8 · Le viste</b>Relazioni derivate · Viste virtuali e materializzate · Interrogazioni e aggiornamenti</div>
-  </div>
-  <p style="font-size:9pt;color:#555;margin-top:4mm">Fonte: dispense del corso di Basi di dati (L. Gallo), basate su Atzeni, Ceri, Fraternali, Paraboschi, Torlone, <i>Basi di dati</i>, McGraw-Hill. Gli esempi con dati sono ricostruiti per lo studio.</p>
+ <div class="blob1"></div><div class="blob2"></div>
+ <div class="grid">{{GRID}}</div>
+ <span class="lbl">Dispensa di studio</span>
+ <h1>Basi di dati: dal sistema informativo a <span>SQL</span> e alle viste</h1>
+ <p class="sub">Tutte le lezioni in ordine di apprendimento. Ogni spiegazione è seguita da un esempio; alla fine di ogni parte un quiz di 10 domande a crocette che cambia a ogni tentativo.</p>
+ <div class="stats"><div><b>17</b>lezioni</div><div><b>8</b>parti</div><div><b>240</b>domande di quiz</div></div>
+ <p class="src">Basato sulle dispense del corso di Basi di dati (L. Gallo) e su Atzeni, Ceri, Fraternali, Paraboschi, Torlone, <i>Basi di dati</i>, McGraw-Hill. Gli esempi con dati sono ricostruiti per lo studio.</p>
+</section>
+
+<section class="toc">
+ <h2>Indice</h2>
+ {{TOC}}
+ <div class="how">
+  <div><b>Spiegazione</b>Ogni concetto è introdotto con le definizioni delle lezioni.</div>
+  <div><b><span class="chip">Esempio</span></b>Subito dopo, un caso concreto con tabelle e risultati. In rosso gli <span class="chip err">errori tipici</span>.</div>
+  <div><b><span class="chip key">Quiz</span></b>A fine parte il link al quiz online: 10 domande, diverse a ogni tentativo.</div>
  </div>
 </section>

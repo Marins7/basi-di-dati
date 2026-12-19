@@ -1,6 +1,6 @@
 # Basi di dati – studio e quiz
 
-Sito di studio per il corso di Basi di dati: tutte le lezioni in ordine, ogni spiegazione seguita da un esempio, e alla fine di ogni parte un quiz di 10 domande a crocette che cambia a ogni tentativo.
+Sito di studio per il corso di Basi di dati. La dispensa PDF raccoglie tutte le lezioni in ordine, con un esempio dopo ogni spiegazione; si apre dal pulsante «Apri la dispensa». Sotto ci sono i quiz: per ogni parte 10 domande a crocette che cambiano a ogni tentativo.
 
 **Sito:** https://marins7.github.io/basi-di-dati/
 **PDF:** [Basi_di_dati_dispensa.pdf](Basi_di_dati_dispensa.pdf)
@@ -20,7 +20,7 @@ Ogni parte ha un quiz da 30 domande, da cui ne vengono estratte 10 a ogni tentat
 
 ## File
 
-- `index.html`, `style.css`, `app.js`: il sito
+- `index.html`, `style.css`, `app.js`: il sito (pagina dei quiz e link alla dispensa)
 - `questions.js`: la banca delle domande (formato: domanda, [risposta corretta, errate…], spiegazione)
 - `Basi_di_dati_dispensa.pdf`: la dispensa stampabile
 - `sorgenti/`: i testi delle lezioni (`src/`) e gli script che generano sito e PDF

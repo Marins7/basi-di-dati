@@ -3,67 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Basi di dati – Studio e quiz</title>
-<meta name="description" content="Dispensa completa di Basi di dati con esempi (sistemi informativi, modello relazionale, algebra relazionale, SQL, viste) e quiz a crocette che cambiano a ogni tentativo.">
+<title>Basi di dati – Dispensa e quiz</title>
+<meta name="description" content="Dispensa di Basi di dati con esempi (sistemi informativi, modello relazionale, algebra relazionale, SQL, viste) e quiz a crocette che cambiano a ogni tentativo.">
+<meta name="theme-color" content="#0d1f17">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="bar">
   <a class="brand" href="#top"><span class="logo">DB</span><span>Basi di dati</span></a>
   <nav class="barlinks">
-    <a href="#studio">Studio</a>
     <a href="#quiz">Quiz</a>
-    <a class="pdf" href="Basi_di_dati_dispensa.pdf" download>Scarica PDF</a>
+    <a class="pdf" href="{{PDF}}" target="_blank" rel="noopener">Apri la dispensa</a>
   </nav>
-  <div class="progress"><i id="readbar"></i></div>
 </header>
 
-<section class="hero" id="top">
+<main id="top">
+<section class="hero">
   <div class="hero-in">
     <div class="hero-text">
-      <h1>Basi di dati, dalla teoria a SQL</h1>
-      <p>Tutte le lezioni del corso riunite in ordine di studio: ogni concetto è spiegato e subito seguito da un esempio con tabelle e risultati. Alla fine di ogni parte c'è un quiz di 10 domande a crocette che cambia a ogni tentativo.</p>
+      <span class="eyebrow">Corso di Basi di dati</span>
+      <h1>Studia la dispensa, poi mettiti alla prova.</h1>
+      <p class="lead">Tutte le lezioni in un unico PDF, in ordine di studio, con un esempio dopo ogni spiegazione. Quando hai finito una parte, fai il suo quiz: 10 domande a crocette, diverse a ogni tentativo.</p>
       <div class="cta">
-        <a class="btn mint" href="#parte-1">Inizia a studiare</a>
-        <a class="btn ghost" href="#quiz">Vai ai quiz</a>
-        <a class="btn ghost" href="Basi_di_dati_dispensa.pdf" download>Scarica il PDF</a>
+        <a class="btn mint big" href="{{PDF}}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5"/></svg>
+          Apri la dispensa
+        </a>
+        <a class="btn ghost" href="{{PDF}}" download>Scarica il PDF</a>
       </div>
+      <ul class="stats">
+        <li><b>{{PAGES}}</b>pagine</li><li><b>17</b>lezioni</li><li><b>8</b>quiz</li><li><b>240</b>domande</li>
+      </ul>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="tbl">
-        <div class="tbl-h"><span>Matricola</span><span>Cognome</span><span>Voto</span></div>
-        <div class="tbl-r"><span>27655</span><span>Rossi</span><span>30</span></div>
-        <div class="tbl-r hl"><span>78763</span><span>Neri</span><span>27</span></div>
-        <div class="tbl-r"><span>65432</span><span>Verdi</span><span>28</span></div>
-      </div>
-      <code class="sq">select Cognome<br>from Esami<br>where Voto &gt;= 28</code>
-      <div class="stats"><div><b>17</b>lezioni</div><div><b>8</b>parti</div><div><b>240</b>domande</div></div>
-    </div>
+    <a class="book" href="{{PDF}}" target="_blank" rel="noopener" aria-label="Apri la dispensa in PDF">
+      <span class="pg pg3"></span><span class="pg pg2"></span>
+      <span class="cover">
+        <span class="c-blob"></span><span class="c-ring"></span>
+        <span class="c-lbl">Dispensa di studio</span>
+        <span class="c-t">Basi di dati: dal sistema informativo a <em>SQL</em> e alle viste</span>
+        <span class="c-open">Apri il PDF →</span>
+      </span>
+    </a>
   </div>
 </section>
 
-<div class="layout" id="studio">
-  <aside class="toc" id="toc"></aside>
-  <main class="doc" id="doc">
-{{CONTENT}}
-  </main>
-</div>
+<section class="steps" aria-label="Come funziona">
+  <div class="steps-in">
+    <div><span>1</span><b>Leggi una parte</b><p>Apri la dispensa e studia una parte alla volta, esempi compresi.</p></div>
+    <div><span>2</span><b>Fai il quiz</b><p>Ogni risposta mostra subito se è giusta e perché.</p></div>
+    <div><span>3</span><b>Ripeti</b><p>Le domande già viste tornano solo dopo aver visto tutte le altre 30.</p></div>
+  </div>
+</section>
 
 <section class="hub" id="quiz">
   <div class="hub-in">
-    <h2>Tutti i quiz</h2>
-    <p>Ogni quiz pesca 10 domande da 30. Le domande già viste tornano solo dopo che hai fatto tutte le altre. Il record e i progressi restano salvati in questo browser.</p>
+    <div class="hub-head">
+      <div>
+        <h2>Quiz per parte</h2>
+        <p>Scegli la parte che hai appena studiato. Record e progressi restano salvati in questo browser.</p>
+      </div>
+      <div class="overall" id="overall"></div>
+    </div>
     <div class="hub-grid" id="hubgrid"></div>
   </div>
 </section>
+</main>
+
+<div class="stage" id="stage" hidden>
+  <div class="stage-in" role="dialog" aria-modal="true" aria-labelledby="stage-title">
+    <div class="stage-top">
+      <button class="back" type="button" data-act="close">← Tutti i quiz</button>
+      <a class="stage-pdf" id="stage-pdf" href="{{PDF}}" target="_blank" rel="noopener">Ripassa nella dispensa</a>
+    </div>
+    <div class="quizbox" id="quizbox"></div>
+  </div>
+</div>
 
 <footer class="foot">
   <p>Materiale di studio basato sulle dispense del corso di Basi di dati (L. Gallo) e su Atzeni, Ceri, Fraternali, Paraboschi, Torlone, <i>Basi di dati</i>, McGraw-Hill. Gli esempi con dati sono ricostruiti per lo studio.</p>
 </footer>
 
+<script>const META = {{META}};</script>
 <script src="questions.js"></script>
 <script src="app.js"></script>
 </body>
