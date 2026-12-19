@@ -1,0 +1,107 @@
+
+<section class="part"><div class="num">1</div><h1>Sistemi informativi e basi di dati</h1><p>Cosa sono le informazioni, chi le gestisce e come un DBMS le organizza.</p></section>
+
+<h2>1.1 Sistema informativo e sistema informatico</h2>
+<p>Ogni organizzazione ha un <b>sistema informativo</b>: il componente che organizza e gestisce le informazioni necessarie a perseguire i suoi scopi. I sistemi informativi esistono da molto prima dei calcolatori (banche, servizi anagrafici).</p>
+<p>La gestione delle informazioni comprende quattro attività:</p>
+<ul>
+<li>raccolta e acquisizione;</li>
+<li>archiviazione e conservazione;</li>
+<li>elaborazione, trasformazione e produzione;</li>
+<li>distribuzione, comunicazione e scambio.</li>
+</ul>
+<p>Il <b>sistema informatico</b> è la porzione <b>automatizzata</b> del sistema informativo: gestisce le informazioni con la tecnologia informatica e le rappresenta per mezzo di <b>dati</b>. Vale quindi l'inclusione:</p>
+<div class="key"><b>Sistema organizzativo ⊃ sistema informativo ⊃ sistema informatico</b></div>
+<div class="ex">
+<p>In una biblioteca comunale il <b>sistema informativo</b> comprende tutto ciò che riguarda libri e prestiti: le schede cartacee, il registro firmato dagli utenti, il bibliotecario che ricorda chi è in ritardo. Il <b>sistema informatico</b> è solo la parte automatizzata: il programma dei prestiti con il suo database.</p>
+<p>Le quattro attività: si <i>raccolgono</i> i dati del nuovo iscritto, si <i>archiviano</i> nel database, si <i>elaborano</i> (calcolo dei giorni di ritardo), si <i>distribuiscono</i> (e-mail di sollecito).</p>
+</div>
+
+<h2>1.2 Dato e informazione</h2>
+<p>L'<b>informazione</b> è una notizia o un elemento che permette di avere conoscenza (più o meno esatta) di fatti, situazioni o modi di essere. È uno dei beni più preziosi di un'organizzazione e tende ad accrescersi nel tempo.</p>
+<p>Il <b>dato</b> è ciò che è immediatamente presente alla conoscenza, prima di ogni elaborazione. In informatica è un elemento di informazione fatto di <b>simboli</b> che devono essere ancora elaborati e <b>interpretati</b>.</p>
+<p>Nelle attività umane le informazioni hanno forme diverse (idee informali, linguaggio naturale, disegni, grafici, numeri e codici) e supporti diversi (mente umana, carta, dispositivi elettronici). Nei sistemi informatici sono sempre rappresentate da dati.</p>
+<div class="ex">
+<p>La stringa <code>Mario Rossi 8825214</code> da sola è un <b>dato</b>: non ha significato. Se arriva come risposta alla domanda «Chi è il responsabile dell'ufficio e qual è il suo numero di telefono?», diventa <b>informazione</b>: Mario Rossi è il responsabile, 8825214 è il suo telefono.</p>
+</div>
+
+<h2>1.3 Base di dati e DBMS</h2>
+<p>Il termine <b>base di dati</b> ha due accezioni:</p>
+<ul>
+<li><b>generica</b> (metodologica): insieme organizzato di dati che supporta le attività di un ente;</li>
+<li><b>specifica</b> (metodologica e tecnologica): insieme di dati gestito da un DBMS.</li>
+</ul>
+<p>Un <b>DBMS</b> (Database Management System) è un sistema che gestisce collezioni di dati</p>
+<ul>
+<li><b>grandi</b>: molto più grandi della memoria centrale (dati transazionali fino a 500 GB, decisionali fino a 10 TB, scientifici fino a 500 TB);</li>
+<li><b>persistenti</b>: il loro tempo di vita non dipende dalle singole esecuzioni dei programmi che li usano;</li>
+<li><b>condivise</b>: una risorsa integrata usata da applicazioni diverse;</li>
+</ul>
+<p>garantendo <b>privatezza</b>, <b>affidabilità</b>, <b>efficienza</b> ed <b>efficacia</b>. Esempi di DBMS: DB2, Oracle, SQL Server, MySQL, PostgreSQL, Access.</p>
+<div class="ex">
+<p>Il database di un'università è <b>condiviso</b>: la segreteria lo usa per le iscrizioni, i docenti per verbalizzare gli esami, l'app degli studenti per mostrare il libretto. È <b>persistente</b>: se l'app viene chiusa o il server si riavvia, il voto di un esame resta registrato.</p>
+</div>
+
+<h3>Le quattro garanzie di un DBMS</h3>
+<table>
+<tr><th>Proprietà</th><th>Significato</th><th>Come si ottiene / esempio</th></tr>
+<tr><td><b>Privatezza</b></td><td>Ogni utente accede solo ai dati per cui è autorizzato</td><td>Meccanismi di autorizzazione: l'utente A legge tutto e modifica solo alcuni dati; l'utente B legge solo certi dati e ne modifica altri</td></tr>
+<tr><td><b>Affidabilità</b></td><td>Resistenza a malfunzionamenti hardware e software</td><td>Salvataggio e ripristino (backup/restore) e replicazione dei dati</td></tr>
+<tr><td><b>Efficienza</b></td><td>Uso ottimale delle risorse</td><td>Spazio (memoria principale e secondaria) e tempo (esecuzione e risposta)</td></tr>
+<tr><td><b>Efficacia</b></td><td>Rendere produttive le attività degli utenti</td><td>Funzionalità articolate, potenti e flessibili; è lo scopo principale della progettazione</td></tr>
+</table>
+<div class="ex">
+<p>In una banca: il cassiere può <b>leggere</b> il saldo di un conto ma non modificare il tasso d'interesse, che può cambiare solo il direttore (<b>privatezza</b>). Se un disco si guasta, i movimenti si recuperano dalla copia replicata in un altro data center (<b>affidabilità</b>).</p>
+</div>
+
+<h2>1.4 Modelli dei dati, schema e istanza</h2>
+<p>Un <b>modello dei dati</b> è un insieme di costrutti per organizzare i dati di interesse e descriverne la dinamica. Una sua componente fondamentale sono i <b>costruttori di tipo</b>, che permettono di definire nuovi tipi: il modello relazionale ha il costruttore <b>relazione</b>, che definisce insiemi di record omogenei.</p>
+<p>In ogni base di dati si distinguono:</p>
+<ul>
+<li><b>schema</b>: descrive la struttura, è sostanzialmente invariante nel tempo (aspetto <b>intensionale</b>);</li>
+<li><b>istanza</b>: i valori attuali, che possono cambiare anche molto rapidamente (aspetto <b>estensionale</b>).</li>
+</ul>
+<div class="ex">
+<table><caption>Tabella Studenti</caption>
+<tr><th>Matricola</th><th>Cognome</th><th>Nome</th><th>DataNascita</th></tr>
+<tr><td>276545</td><td>Rossi</td><td>Maria</td><td>2002-05-23</td></tr>
+<tr><td>485745</td><td>Neri</td><td>Anna</td><td>2001-02-23</td></tr>
+<tr><td>200768</td><td>Verdi</td><td>Fabio</td><td>2002-09-12</td></tr>
+</table>
+<p>Lo <b>schema</b> è la riga di intestazione (Matricola, Cognome, Nome, DataNascita): resta uguale per anni. L'<b>istanza</b> sono le tre righe: cambia ogni volta che uno studente si iscrive o si laurea.</p>
+</div>
+
+<h2>1.5 Modelli logici e modelli concettuali</h2>
+<p>I <b>modelli logici</b> sono quelli adottati dai DBMS per organizzare i dati; sono indipendenti dalle strutture fisiche.</p>
+<table>
+<tr><th>Modello logico</th><th>Periodo</th><th>Organizzazione dei dati</th></tr>
+<tr><td>Gerarchico</td><td>anni '60</td><td>alberi</td></tr>
+<tr><td>Reticolare</td><td>anni '70</td><td>grafi</td></tr>
+<tr><td>Relazionale</td><td>anni '70 (realizzato negli anni '80)</td><td>tabelle / relazioni</td></tr>
+<tr><td>A oggetti</td><td>anni '80</td><td>estende alle basi di dati la programmazione a oggetti</td></tr>
+<tr><td>XML</td><td>anni '90</td><td>rivisitazione autodescrittiva del modello gerarchico</td></tr>
+<tr><td>Semi-strutturati / flessibili</td><td>sistemi NoSQL</td><td>utili in specifici contesti applicativi</td></tr>
+</table>
+<p>I <b>modelli concettuali</b> rappresentano i dati in modo indipendente da ogni sistema, descrivendo i concetti del mondo reale; si usano nelle fasi preliminari della progettazione. Il più diffuso è il modello <b>Entity-Relationship</b> (E-R).</p>
+<div class="ex">
+<p>Progettando il database di un'officina, prima si disegna uno schema <b>E-R</b> con le entità <i>Cliente</i>, <i>Auto</i> e <i>Riparazione</i> e le loro associazioni (modello concettuale, nessun DBMS coinvolto). Poi lo si traduce in tabelle <code>Cliente</code>, <code>Auto</code>, <code>Riparazione</code> per PostgreSQL (modello logico relazionale).</p>
+</div>
+
+<h2>1.6 Architettura a tre livelli e indipendenza dei dati</h2>
+<p>L'architettura standardizzata dei DBMS prevede tre schemi:</p>
+<ul>
+<li><b>schema logico</b>: descrive l'intera base di dati nel modello logico (es. la struttura delle tabelle);</li>
+<li><b>schema interno (fisico)</b>: rappresenta lo schema logico con strutture fisiche di memorizzazione (es. record con puntatori);</li>
+<li><b>schema esterno</b>: descrive una porzione della base di dati, sempre con il modello logico. Nei sistemi moderni non è esplicito: si realizza con le relazioni derivate (<b>viste</b>).</li>
+</ul>
+<p>L'architettura garantisce l'<b>indipendenza dei dati</b>: si accede solo tramite il livello esterno (che può coincidere con il logico) ed è il DBMS a tradurre le operazioni verso i livelli sottostanti.</p>
+<ul>
+<li><b>Indipendenza fisica</b>: livello logico ed esterno non dipendono da quello fisico.</li>
+<li><b>Indipendenza logica</b>: il livello esterno non dipende da quello logico (grazie alle viste).</li>
+</ul>
+<div class="ex">
+<p><b>Indipendenza fisica:</b> l'amministratore sposta la tabella <code>Studenti</code> su un disco SSD e aggiunge un indice sulla matricola. Le query dell'app non cambiano di una virgola.</p>
+<p><b>Indipendenza logica:</b> la tabella <code>Studenti</code> viene divisa in <code>Anagrafica</code> e <code>Carriera</code>. Si crea una vista chiamata <code>Studenti</code> che le ricompone: le applicazioni continuano a usare il vecchio nome senza accorgersi del cambiamento.</p>
+</div>
+
+{{QUIZ:sistemi}}

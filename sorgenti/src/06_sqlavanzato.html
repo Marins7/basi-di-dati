@@ -1,0 +1,224 @@
+
+<section class="part"><div class="num">6</div><h1>SQL: aggregati, operatori insiemistici e query nidificate</h1><p>Operatori aggregati, group by e having, union / intersect / except, variabili, order by e interrogazioni nidificate. Chiude un caso di studio.</p></section>
+
+<p>Negli esempi di questa parte usiamo le tabelle della parte 5 (Impiegato, Persone, Paternità), con <b>una riga in più</b> in Impiegato:</p>
+<table><caption>Impiegato (7 righe)</caption><tr><th>Nome</th><th>Cognome</th><th>Dipart</th><th>Ufficio</th><th>Stipendio</th><th>Città</th></tr>
+<tr><td>Mario</td><td>Rossi</td><td>Amministrazione</td><td>10</td><td>45</td><td>Milano</td></tr>
+<tr><td>Carlo</td><td>Bianchi</td><td>Produzione</td><td>20</td><td>36</td><td>Torino</td></tr>
+<tr><td>Giuseppe</td><td>Verdi</td><td>Amministrazione</td><td>20</td><td>40</td><td>Roma</td></tr>
+<tr><td>Franco</td><td>Neri</td><td>Distribuzione</td><td>16</td><td>45</td><td>Napoli</td></tr>
+<tr><td>Carlo</td><td>Rossi</td><td>Direzione</td><td>14</td><td>80</td><td>Milano</td></tr>
+<tr><td>Antonio</td><td>Gialli</td><td>Direzione</td><td>7</td><td>73</td><td>Genova</td></tr>
+<tr><td><b>Marco</b></td><td><b>Franco</b></td><td><b>Produzione</b></td><td><b>20</b></td><td><b>46</b></td><td><b>Torino</b></td></tr></table>
+
+<h2>6.1 Operatori aggregati</h2>
+<p>Gli operatori aggregati sono una delle principali estensioni di SQL rispetto all'algebra relazionale: valutano proprietà che dipendono da <b>insiemi di tuple</b>, mentre in algebra le condizioni si valutano una tupla alla volta. Estraggono valori che <b>non sono posseduti da nessuna tupla</b>.</p>
+<div class="ex">
+<p>Squadra(NumMaglia, Ruolo): «quanti calciatori ci sono in rosa?». Il numero 25 non compare in nessuna riga della tabella, quindi l'algebra relazionale non può esprimere la richiesta. In SQL: <code>select count(*) from Squadra</code>.</p>
+</div>
+<p>Esecuzione: prima si valuta la query con le sole clausole <b>from</b> e <b>where</b>, poi si applica l'aggregato alla tabella risultato. Lo standard prevede cinque operatori: <b>count</b>, <b>sum</b>, <b>max</b>, <b>min</b>, <b>avg</b>.</p>
+<pre>&lt; sum | max | min | avg &gt; ( [distinct | all] AttrEspr )
+count ( * | [distinct | all] ListaAttr )</pre>
+<ul>
+<li><code>distinct</code> elimina i duplicati; <code>all</code> trascura i valori nulli.</li>
+<li>Con max e min, distinct/all non cambiano il risultato.</li>
+<li><b>sum</b> e <b>avg</b>: solo valori numerici o intervalli di tempo. <b>max</b> e <b>min</b>: serve un ordinamento, quindi anche stringhe e istanti di tempo.</li>
+<li><code>count(*)</code>: numero di righe; <code>count(distinct A)</code>: righe con valori diversi di A; <code>count(all A)</code>: righe con A non nullo.</li>
+</ul>
+<div class="ex">
+<pre>select count(*) as FigliDiFranco
+from Paternità
+where Padre = 'Franco'</pre>
+<p>Query intermedia: le righe (Franco, Andrea) e (Franco, Aldo) → <b>FigliDiFranco = 2</b>.</p>
+<pre>select count(distinct Reddito) from Persone</pre>
+<p>I redditi sono 21, 15, 42, 35, 30, 40, 20, 41, 35, 87: 35 compare due volte → <b>9</b> (con <code>count(Reddito)</code> sarebbe 10).</p>
+<pre>select avg(Reddito)
+from Persone join Paternità on Nome = Figlio
+where Padre = 'Franco'</pre>
+<p>Il join con la selezione dà Andrea (21) e Aldo (15) → media <b>18</b>.</p>
+</div>
+<p>Gli aggregati restituiscono <b>un valore per l'intero insieme</b>, quindi la target list deve essere <b>omogenea</b>.</p>
+<div class="ex err">
+<pre>select Nome, max(Reddito) from Persone      -- SCORRETTA</pre>
+<p>Nome dà un valore per ogni tupla, max un valore per tutto l'insieme. Corretta invece: <code>select min(Età), max(Reddito) from Persone</code> → (25, 87).</p>
+</div>
+
+<h2>6.2 Raggruppamento: group by</h2>
+<p>Per applicare l'aggregato separatamente a <b>sottoinsiemi</b> di righe si usa <code>group by ListaAttr</code>: le righe con gli stessi valori di quegli attributi formano un gruppo. Nella select possono comparire, oltre agli aggregati, <b>solo attributi della group by</b> (così ogni gruppo ha un valore unico).</p>
+<div class="ex">
+<pre>select Padre, count(*) as NumeroFigli
+from Paternità
+group by Padre</pre>
+<p>1) Si esegue <code>select Padre from Paternità</code>; 2) si dividono le righe per valore di Padre; 3) si conta in ogni gruppo.</p>
+<table><tr><th>Padre</th><th>NumeroFigli</th></tr><tr><td>Sergio</td><td>1</td></tr><tr><td>Luigi</td><td>2</td></tr><tr><td>Franco</td><td>2</td></tr></table>
+</div>
+
+<h2>6.3 Predicati sui gruppi: having</h2>
+<p>Il <b>where</b> valuta condizioni sulle singole tuple; per condizioni sui gruppi (aggregate) si usa <b>having</b>. Regola pratica: <b>in having solo i predicati con operatori aggregati, in where tutti gli altri.</b></p>
+<div class="ex">
+<p>Dipartimenti in cui la somma degli stipendi supera 70:</p>
+<pre>select Dipart as Dip, sum(Stipendio) as SumStip
+from Impiegato
+group by Dipart
+having sum(Stipendio) &gt; 70</pre>
+<div class="tabs">
+<table><caption>Somme per gruppo</caption><tr><th>Dipart</th><th>sum</th></tr><tr><td>Amministrazione</td><td>45+40 = 85</td></tr><tr><td>Produzione</td><td>36+46 = 82</td></tr><tr><td>Distribuzione</td><td>45</td></tr><tr><td>Direzione</td><td>80+73 = 153</td></tr></table>
+<table><caption>Risultato</caption><tr><th>Dip</th><th>SumStip</th></tr><tr><td>Amministrazione</td><td>85</td></tr><tr><td>Produzione</td><td>82</td></tr><tr><td>Direzione</td><td>153</td></tr></table>
+</div>
+<p>Non si chiede che ogni stipendio superi 70, ma che lo faccia la somma del gruppo.</p>
+</div>
+<div class="key"><b>Sintassi completa di una query</b><br><code>select ListaAttributiOEspressioni from ListaTabelle [where CondizioniSemplici] [group by ListaAttributiDiRaggruppamento] [having CondizioniAggregate] [order by ListaAttributiDiOrdinamento]</code></div>
+
+<h2>6.4 Operatori insiemistici: union, intersect, except</h2>
+<p>SQL offre <b>union</b> (unione), <b>intersect</b> (intersezione) ed <b>except</b> (differenza, detto anche minus), con lo stesso significato di ∪, ∩, − dell'algebra.</p>
+<pre>select … from … [where …]
+  union | intersect | except [all]
+select … from … [where …]</pre>
+<p><b>Analogie con l'algebra</b>: di default <b>eliminano i duplicati</b> (il risultato è un insieme; l'operazione costa poco perché è in gran parte già fatta dall'operatore). Con <code>all</code> i duplicati restano.</p>
+<p><b>Differenze</b>: gli schemi non devono essere identici; basta che gli attributi siano <b>in pari numero</b> e con <b>domini compatibili</b>. La corrispondenza è <b>posizionale</b>, non per nome.</p>
+<p><b>union</b> aumenta il potere espressivo (non è sostituibile da altri costrutti); <b>intersect</b> ed <b>except</b> si possono sempre riscrivere in altro modo.</p>
+<div class="ex">
+<p>«Nomi e cognomi degli impiegati» (un'unica lista, non due colonne):</p>
+<pre>select Nome as NomeOCognome from Impiegato
+union
+select Cognome as NomeOCognome from Impiegato</pre>
+<p>→ Mario, Carlo, Giuseppe, Franco, Antonio, Marco, Rossi, Bianchi, Verdi, Neri, Gialli: 11 valori; Carlo, Rossi e Franco compaiono una volta sola. Senza alias la colonna si chiamerebbe <b>Nome</b> (quello del primo operando).</p>
+</div>
+<div class="ex">
+<p>«Nomi di impiegati che sono anche cognomi»:</p>
+<pre>select Nome as Nome_Cognome from Impiegato
+intersect
+select Cognome as Nome_Cognome from Impiegato</pre>
+<p>→ <b>Franco</b> (nome di Franco Neri e cognome di Marco Franco). Stesso risultato senza operatori insiemistici:</p>
+<pre>select distinct I.Nome as Nome_Cognome
+from Impiegato I, Impiegato J
+where I.Nome = J.Cognome</pre>
+</div>
+<div class="ex">
+<p>«Nomi di impiegati che non sono cognomi di impiegati con stipendio maggiore di 30»:</p>
+<pre>select Nome from Impiegato
+except
+select Cognome from Impiegato where Stipendio &gt; 30</pre>
+<p>→ Mario, Carlo, Giuseppe, Antonio, Marco. Franco viene tolto perché Marco Franco guadagna 46.</p>
+</div>
+
+<h2>6.5 Variabili e ordinamento</h2>
+<p>Gli <b>alias</b> nel from (<code>from NomeTabella [as] Alias</code>) danno un nome breve alla tabella ed esistono solo per la durata della query. Soprattutto, <b>dichiarano variabili</b>: due alias sulla stessa tabella sono due variabili indipendenti che ne scorrono le righe.</p>
+<div class="ex">
+<p>Impiegati con lo stesso cognome, ma nome diverso, di un impiegato della Direzione:</p>
+<pre>select I1.Cognome, I1.Nome
+from Impiegato I1, Impiegato I2
+where I1.Cognome = I2.Cognome and
+      I1.Nome &lt;&gt; I2.Nome and
+      I2.Dipart = 'Direzione'</pre>
+<p>I2 scorre Carlo Rossi e Antonio Gialli; I1 trova <b>Rossi Mario</b> (stesso cognome di Carlo Rossi, nome diverso).</p>
+</div>
+<p><b>Visibilità (binding)</b>: una variabile è usabile solo nella query in cui è definita o in quelle nidificate al suo interno. Query nidificate allo stesso livello non vedono le variabili l'una dell'altra.</p>
+<p>In algebra le tuple non sono ordinate, ma nella pratica serve un ordine: si usa <code>order by Attr [asc | desc] {, Attr [asc | desc]}</code>, sempre come <b>ultima</b> clausola. Il default è <b>asc</b>.</p>
+<div class="ex">
+<pre>select Nome, Cognome, Dipart from Impiegato
+order by Cognome, Nome desc</pre>
+<p>Bianchi Carlo · Franco Marco · Gialli Antonio · Neri Franco · <b>Rossi Mario · Rossi Carlo</b> · Verdi Giuseppe. I due Rossi sono in ordine di nome discendente (M prima di C).</p>
+</div>
+
+<h2>6.6 Interrogazioni nidificate: any e all</h2>
+<p>Un'interrogazione nidificata (sottointerrogazione) è una query dentro un'altra; può essere qualunque query <b>senza operatori insiemistici</b>. L'uso più comune è nel <b>where</b>, confrontando un valore con il risultato della sottoquery. Poiché il risultato è un insieme, i confronti (=, &lt;&gt;, &lt;, &gt;, &lt;=, &gt;=) si estendono con:</p>
+<ul><li><b>any</b>: vero se il confronto vale per <b>almeno uno</b> dei valori restituiti;</li><li><b>all</b>: vero se il confronto vale per <b>tutti</b> i valori restituiti.</li></ul>
+<p>Serve compatibilità di dominio tra l'attributo confrontato e quello restituito.</p>
+<div class="ex">
+<pre>select Nome, Cognome from Impiegato
+where Nome = any (select Nome from Impiegato where Dipart = 'Direzione')</pre>
+<p>La sottoquery restituisce {Carlo, Antonio} → Carlo Bianchi, Carlo Rossi, Antonio Gialli.</p>
+<pre>select Cognome from Impiegato
+where Stipendio &gt;= all (select Stipendio from Impiegato)</pre>
+<p>Solo chi ha uno stipendio maggiore o uguale a tutti (incluso il proprio) → <b>Rossi</b> (80).</p>
+</div>
+
+<h2>6.7 Interrogazioni nidificate: exists e in</h2>
+<ul><li><b>exists</b> (sottoquery): vero se il risultato <b>non è vuoto</b> (quantificatore esistenziale).</li><li><b>in</b> (sottoquery): vero se il valore <b>è presente</b> nel risultato; <b>not in</b> è il duale. <code>in</code> equivale a <code>= any</code>.</li></ul>
+<div class="tabs">
+<table><caption>Persona</caption><tr><th>CF</th><th>Nome</th><th>Cognome</th></tr>
+<tr><td>MRARSS80A01H501T</td><td>Mario</td><td>Rossi</td></tr><tr><td>MRARSS75C12F205X</td><td>Mario</td><td>Rossi</td></tr><tr><td>LGUBNC90E41F839K</td><td>Luigia</td><td>Bianchi</td></tr><tr><td>PLAVRD85M10L219Q</td><td>Paolo</td><td>Verdi</td></tr></table>
+</div>
+<div class="ex">
+<p>Omonimi (stesso nome e cognome, codice fiscale diverso):</p>
+<pre>select * from Persona P1
+where exists (select * from Persona P2
+              where P2.Nome = P1.Nome and
+                    P2.Cognome = P1.Cognome and
+                    P2.CF &lt;&gt; P1.CF)</pre>
+<p>→ i due Mario Rossi. La sottoquery usa P1, definita nella query esterna (passaggio di binding).</p>
+<p>Persone con cognome diverso da quello di MRARSS80A01H501T:</p>
+<pre>select * from Persona
+where Cognome not in (select Cognome from Persona
+                      where CF = 'MRARSS80A01H501T')</pre>
+<p>La sottoquery dà {Rossi} → Luigia Bianchi, Paolo Verdi.</p>
+</div>
+
+<h2>6.8 Nidificazione nelle clausole select e from</h2>
+<p>Le sottoquery possono stare anche nella <b>select</b> (alternativa al join, da usare con molta cautela) e nel <b>from</b>. Nel from si compongono catene di interrogazioni: ognuna usa il risultato della precedente come tabella di base, con un valore simile a quello delle viste.</p>
+<ul><li><b>Vantaggio</b> rispetto alle viste: non richiede di aggiungere componenti allo schema (utile a chi non ha il privilegio di creare viste).</li><li><b>Svantaggi</b>: meno chiara, più difficile da mantenere, non supportata da tutti gli interpreti SQL.</li></ul>
+<div class="ex">
+<pre>select max(SumStip)
+from (select Dipart, sum(Stipendio) as SumStip
+      from Impiegato group by Dipart) as S</pre>
+<p>La query interna calcola il totale per dipartimento; quella esterna ne prende il massimo → 153.</p>
+</div>
+
+<h2>6.9 Caso di studio: libri e capitoli</h2>
+<p>Schema: LIBRO(<u>ISBN</u>, TitoloLib, Anno, Prezzo) · CAPITOLO(<u>CodiceCap</u>, TitoloCap) · CONTIENE(<u>ISBN</u>, <u>CodiceCap</u>, NumeroProg) · ARGOMENTO(<u>NomeArg</u>, <u>TitoloCap</u>) · SCRITTORE(<u>NomeScr</u>, <u>CodiceCap</u>).</p>
+<pre>create table LIBRO ( ISBN char(13) primary key, TitoloLib varchar(255) not null,
+                     Anno int, Prezzo decimal(10,2) );
+create table CAPITOLO ( CodiceCap varchar(10) primary key,
+                        TitoloCap varchar(255) unique not null );
+create table CONTIENE ( ISBN char(13), CodiceCap varchar(10), NumeroProg int,
+   primary key (ISBN, CodiceCap),
+   foreign key (ISBN) references LIBRO(ISBN),
+   foreign key (CodiceCap) references CAPITOLO(CodiceCap) );
+create table ARGOMENTO ( NomeArg varchar(255), TitoloCap varchar(255),
+   primary key (NomeArg, TitoloCap),
+   foreign key (TitoloCap) references CAPITOLO(TitoloCap) );   -- TitoloCap è unique
+create table SCRITTORE ( NomeScr varchar(255), CodiceCap varchar(10),
+   primary key (NomeScr, CodiceCap),
+   foreign key (CodiceCap) references CAPITOLO(CodiceCap) );</pre>
+<p>Nota: ARGOMENTO riferisce CAPITOLO tramite TitoloCap, che non è chiave primaria ma è <code>unique</code>: basta, come visto nella parte 4. Rispetto al testo della lezione sono corretti due refusi: la virgola mancante in ARGOMENTO e la foreign key di SCRITTORE, che va su CodiceCap.</p>
+<div class="tabs">
+<table><caption>LIBRO</caption><tr><th>ISBN</th><th>TitoloLib</th><th>Anno</th><th>Prezzo</th></tr><tr><td>…818</td><td>Programmare in C</td><td>2020</td><td>29.90</td></tr><tr><td>…825</td><td>Basi di Dati</td><td>2021</td><td>35.50</td></tr><tr><td>…832</td><td>Algoritmi e Strutture Dati</td><td>2022</td><td>39.00</td></tr></table>
+<table><caption>CAPITOLO</caption><tr><th>CodiceCap</th><th>TitoloCap</th></tr><tr><td>C01</td><td>Introduzione</td></tr><tr><td>C02</td><td>Concetti di Base</td></tr><tr><td>C03</td><td>Approfondimenti Avanzati</td></tr></table>
+<table><caption>CONTIENE</caption><tr><th>ISBN</th><th>CodiceCap</th><th>NumProg</th></tr><tr><td>…818</td><td>C01</td><td>1</td></tr><tr><td>…818</td><td>C02</td><td>2</td></tr><tr><td>…818</td><td>C03</td><td>3</td></tr><tr><td>…825</td><td>C02</td><td>1</td></tr><tr><td>…832</td><td>C01</td><td>1</td></tr></table>
+<table><caption>ARGOMENTO</caption><tr><th>NomeArg</th><th>TitoloCap</th></tr><tr><td>Primi passi</td><td>Introduzione</td></tr><tr><td>Basi teoriche</td><td>Concetti di Base</td></tr><tr><td>Analisi approfondita</td><td>Approfondimenti Avanzati</td></tr></table>
+</div>
+<p style="font-size:9pt;color:#555">ISBN abbreviati: …818 = 9788843017818, …825 = 9788843017825, …832 = 9788843017832. SCRITTORE: (Mario Rossi, C01), (Giulia Bianchi, C02), (Laura Verdi, C03).</p>
+
+<div class="ex">
+<p><b>Esercizio 1 – operatore insiemistico.</b> Codice e titolo dei capitoli presenti <i>sia</i> in Programmare in C <i>sia</i> in Basi di Dati. «Entrambi» → <b>intersect</b> (senza all: ogni capitolo una volta).</p>
+<pre>select c.CodiceCap, cap.TitoloCap
+from CONTIENE as c join CAPITOLO as cap on c.CodiceCap = cap.CodiceCap
+where c.ISBN = '9788843017818'
+intersect
+select c.CodiceCap, cap.TitoloCap
+from CONTIENE as c join CAPITOLO as cap on c.CodiceCap = cap.CodiceCap
+where c.ISBN = '9788843017825'</pre>
+<p>Primo libro: C01, C02, C03; secondo libro: C02 → risultato <b>(C02, Concetti di Base)</b>.</p>
+</div>
+<div class="ex">
+<p><b>Esercizio 2 – query nidificate.</b> Capitoli sull'argomento «Basi teoriche» presenti in libri pubblicati dal 2021 in poi.</p>
+<pre>select c.CodiceCap, cap.TitoloCap
+from CONTIENE as c join CAPITOLO as cap on c.CodiceCap = cap.CodiceCap
+where c.ISBN in (select l.ISBN from LIBRO as l where l.Anno &gt;= 2021)
+  and cap.TitoloCap in (select a.TitoloCap from ARGOMENTO as a
+                        where a.NomeArg = 'Basi teoriche')</pre>
+<p>Libri dal 2021: …825, …832 → capitoli C02, C01. Capitoli su «Basi teoriche»: Concetti di Base. Risultato: <b>(C02, Concetti di Base)</b>.</p>
+</div>
+<div class="ex">
+<p><b>Esercizi 3 e 4 – aggregati.</b> Per ogni anno, numero di libri e prezzo medio, ordinati per anno:</p>
+<pre>select Anno, count(*) as NumeroLibri, avg(Prezzo) as PrezzoMedio
+from LIBRO
+group by Anno
+order by Anno</pre>
+<p>→ (2020, 1, 29.90), (2021, 1, 35.50), (2022, 1, 39.00).</p>
+<p>Solo gli anni con più di un libro: si aggiunge <code>having count(*) &gt; 1</code> prima di order by. Con questi dati il risultato è <b>vuoto</b>: ogni anno ha un solo libro.</p>
+</div>
+<div class="key"><b>Metodo:</b> analizzare con cura lo schema, costruire la query per passi (prima il join, poi le condizioni, poi l'operatore), e specificare <i>cosa</i> si vuole estrarre, non <i>come</i>: SQL è dichiarativo.</div>
+
+{{QUIZ:sqlavanzato}}

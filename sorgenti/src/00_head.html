@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Basi di dati – Dispensa di studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:18mm 17mm 20mm 17mm}
+*{box-sizing:border-box}
+body{font:10.5pt/1.55 Inter,"DejaVu Sans",sans-serif;color:#111;margin:0}
+h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1}
+h1{font-size:30pt;margin:0 0 6mm}
+h2{font-size:15pt;margin:9mm 0 2.5mm;break-after:avoid}
+h3{font-size:12pt;margin:5mm 0 1.5mm;break-after:avoid}
+p{margin:0 0 2.6mm}
+ul,ol{margin:0 0 2.6mm;padding-left:6mm}
+li{margin-bottom:1mm}
+b,strong{font-weight:650}
+code,pre{font-family:"DejaVu Sans Mono",monospace;font-size:9pt}
+code{background:#f1f1f1;padding:0 3px;border-radius:3px}
+pre{background:#f4f4f4;border-left:3px solid #111;padding:3mm 4mm;margin:2mm 0 3mm;white-space:pre-wrap;break-inside:avoid}
+table{border-collapse:collapse;margin:1.5mm 0 3mm;font-size:9.2pt;break-inside:avoid}
+th,td{border:1px solid #cfcfcf;padding:1.2mm 2.6mm;text-align:left;vertical-align:top}
+th{background:#111;color:#fff;font-weight:600}
+td.n{color:#999;font-style:italic}
+caption{caption-side:top;text-align:left;font-weight:700;font-family:"Space Grotesk";padding-bottom:1mm;font-size:9.5pt}
+.tabs{display:flex;gap:6mm;flex-wrap:wrap;align-items:flex-start}
+.ex{border:1.5px solid #111;border-radius:3mm;padding:3mm 4.5mm 1.5mm;margin:2.5mm 0 4.5mm;break-inside:avoid;position:relative}
+.ex::before{content:"Esempio";display:inline-block;background:#b8f5d0;font-family:"Space Grotesk";font-weight:700;font-size:8.5pt;padding:.6mm 2.6mm;border-radius:99px;margin-bottom:2mm}
+.ex.err::before{content:"Esempio errato"}
+.key{background:#b8f5d0;padding:2.5mm 4mm;border-radius:2mm;margin:2mm 0 4mm;break-inside:avoid}
+.key b:first-child{font-family:"Space Grotesk"}
+.part{break-before:page;background:#b8f5d0;margin:0 0 6mm;padding:12mm 8mm 9mm;border-radius:3mm}
+.part .num{font-family:"Space Grotesk";font-weight:700;font-size:54pt;line-height:.85}
+.part h1{margin:3mm 0 2mm}
+.part p{margin:0;font-size:10pt}
+.quiz{break-inside:avoid;margin:9mm 0 0;background:#111;color:#fff;border-radius:3mm;padding:7mm 8mm}
+.quiz .disp{font-size:17pt;font-weight:700;margin-bottom:2mm}
+.quiz p{margin:0 0 2mm;color:#ddd}
+.quiz a{display:inline-block;background:#b8f5d0;color:#111;text-decoration:none;font-weight:700;padding:2mm 5mm;border-radius:99px;margin-top:1mm}
+.quiz small{display:block;color:#aaa;margin-top:2mm;font-size:8.5pt;word-break:break-all}
+u{text-decoration-thickness:1.5px}
+.cover{height:240mm;display:flex;flex-direction:column;justify-content:space-between}
+.cover .band{background:#b8f5d0;border-radius:4mm;padding:16mm 12mm}
+.cover h1{font-size:38pt;margin:0 0 5mm}
+.toc{columns:2;column-gap:10mm;font-size:10pt}
+.toc div{break-inside:avoid;margin-bottom:4mm}
+.toc b{font-family:"Space Grotesk";display:block;font-size:11pt}
+.arrow{font-family:"Space Grotesk";font-weight:700}
+.sym{font-family:"DejaVu Sans",sans-serif}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+</style></head><body>
+
+<section class="cover">
+ <div class="band">
+  <div class="disp" style="font-weight:700;font-size:12pt;margin-bottom:8mm">Dispensa di studio</div>
+  <h1>Basi di dati:<br>dal sistema informativo<br>a SQL avanzato e alle viste</h1>
+  <p style="font-size:12pt;max-width:140mm">Tutte le lezioni riunite in ordine di apprendimento. Ogni spiegazione è seguita da un esempio; alla fine di ogni parte c'è il link a un quiz di 10 domande a crocette che cambia a ogni tentativo.</p>
+ </div>
+ <div>
+  <h2 style="margin-top:0">Indice</h2>
+  <div class="toc">
+   <div><b>1 · Sistemi informativi e basi di dati</b>Sistemi informativi e informatici · Dato e informazione · DBMS · Modelli dei dati · Architettura a tre livelli</div>
+   <div><b>2 · Il modello relazionale</b>Relazioni e tabelle · Valori nulli · Vincoli di integrità · Chiavi · Integrità referenziale</div>
+   <div><b>3 · Algebra relazionale e join</b>Linguaggi · Operatori insiemistici · Ridenominazione · Selezione e proiezione · Join naturale, esterno, semijoin, theta-join</div>
+   <div><b>4 · SQL: definizione dei dati e vincoli</b>Standard · Domini · create table · Vincoli intra e interrelazionali · alter e drop</div>
+   <div><b>5 · SQL: interrogazioni</b>select-from-where · like · Valori nulli · Traduzione in algebra · Duplicati · Join esplicito</div>
+   <div><b>6 · SQL: aggregati, operatori insiemistici e query nidificate</b>count, sum, avg, max, min · group by e having · union, intersect, except · any, all, exists, in · Caso di studio</div>
+   <div><b>7 · SQL: operazioni sui dati</b>insert · update · delete · delete e drop</div>
+   <div><b>8 · Le viste</b>Relazioni derivate · Viste virtuali e materializzate · Interrogazioni e aggiornamenti</div>
+  </div>
+  <p style="font-size:9pt;color:#555;margin-top:4mm">Fonte: dispense del corso di Basi di dati (L. Gallo), basate su Atzeni, Ceri, Fraternali, Paraboschi, Torlone, <i>Basi di dati</i>, McGraw-Hill. Gli esempi con dati sono ricostruiti per lo studio.</p>
+ </div>
+</section>

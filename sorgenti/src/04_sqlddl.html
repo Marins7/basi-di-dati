@@ -1,0 +1,190 @@
+
+<section class="part"><div class="num">4</div><h1>SQL: definizione dei dati e vincoli</h1><p>Il linguaggio standard, i domini, la creazione delle tabelle, i vincoli e la modifica degli schemi.</p></section>
+
+<h2>4.1 Il linguaggio SQL e i suoi standard</h2>
+<p>SQL (in origine acronimo di <i>Structured Query Language</i>, oggi nome proprio) è il linguaggio di riferimento per le basi di dati relazionali. Comprende:</p>
+<ul><li><b>DDL</b>: definizione dello schema;</li><li><b>DML</b>: modifica e interrogazione dell'istanza.</li></ul>
+<p>Storia: alla fine degli anni '70 IBM sviluppa il DBMS <b>System R</b>, interrogabile con il linguaggio <b>SeQueL</b>, che diventa SQL; è <b>standard di fatto dal 1983</b>. La sua diffusione si deve soprattutto alla standardizzazione.</p>
+<table><tr><th>Famiglia</th><th>Versione</th><th>Novità</th></tr>
+<tr><td rowspan="2">SQL Base</td><td>SQL-86</td><td>costrutti base</td></tr><tr><td>SQL-89</td><td>integrità referenziale</td></tr>
+<tr><td>SQL-2</td><td>SQL-92</td><td>livelli Entry, Intermediate, Full SQL</td></tr>
+<tr><td rowspan="3">SQL-3</td><td>SQL:1999</td><td>estensione a oggetti, trigger…</td></tr><tr><td>SQL:2003</td><td>estensione del modello a oggetti, SQL/XML…</td></tr><tr><td>SQL:2006 / 2008 / 2011 / 2016…</td><td>ulteriori estensioni</td></tr></table>
+<p>Nessun sistema commerciale offre ancora tutto il Full SQL-2, ma molti aggiungono funzionalità proprie. SQL non è usato solo nei DBMS relazionali.</p>
+<p>Nomenclatura: <b>TABLE</b> = relazione, <b>ROW</b> = tupla, <b>COLUMN</b> = attributo. Oggi le tabelle sono spesso raggruppate in <b>schemi</b> (insiemi di oggetti correlati) dentro un database.</p>
+<div class="ex">
+<p>Nel database <code>universita</code> si possono avere lo schema <code>didattica</code> (tabelle Corsi, Esami) e lo schema <code>personale</code> (tabelle Docenti, Stipendi). La tabella Esami è una TABLE; ogni esame registrato è una ROW; Voto è una COLUMN.</p>
+</div>
+
+<h2>4.2 Domini elementari</h2>
+<p>Creando una tabella si specifica per ogni attributo un <b>dominio</b>: l'insieme dei valori ammissibili (quindi già un vincolo). I domini sono <b>elementari</b> (forniti dal linguaggio) o <b>personalizzati</b> (definiti dall'utente). <b>Tutti i domini ammettono il valore nullo.</b> SQL:1999 ha aggiunto Boolean, Bigint, BLOB e CLOB (grandi oggetti binari o testuali: immagini, documenti, video).</p>
+<p>Notazione: <code>[ ]</code> = termine opzionale; <code>{ }</code> = termine che può mancare o ripetersi; <code>--</code> = commento fino a fine riga.</p>
+<table><tr><th>Categoria</th><th>Tipo</th><th>Esempio e significato</th></tr>
+<tr><td rowspan="3">Caratteri</td><td><code>character</code> / <code>char</code></td><td><code>char</code> → un singolo carattere</td></tr>
+<tr><td><code>char(n)</code></td><td><code>char(12)</code> → stringa di esattamente 12 caratteri</td></tr>
+<tr><td><code>character varying(n)</code> / <code>varchar(n)</code></td><td><code>varchar(12)</code> → stringa di al più 12 caratteri</td></tr>
+<tr><td rowspan="3">Numerici esatti</td><td><code>integer</code>, <code>smallint</code></td><td>interi; la precisione di integer non è inferiore a quella di smallint</td></tr>
+<tr><td><code>numeric(p, s)</code></td><td>precisione e scala esatte: <code>numeric(5,2)</code> → da −999.99 a +999.99; <code>numeric(3)</code> → da −999 a +999</td></tr>
+<tr><td><code>decimal(p, s)</code></td><td>scala esatta, precisione minima: <code>decimal(5,2)</code> → <i>almeno</i> 5 cifre di cui 2 decimali</td></tr>
+<tr><td rowspan="3">Numerici approssimati</td><td><code>float(p)</code></td><td>virgola mobile; p ∈ [1, 53] = bit della mantissa</td></tr>
+<tr><td><code>real</code></td><td>≈ float(24): 24 bit di mantissa, 23 memorizzati</td></tr>
+<tr><td><code>double precision</code></td><td>≈ float(53): 53 bit di mantissa, 52 memorizzati</td></tr>
+<tr><td rowspan="3">Istanti temporali</td><td><code>date</code></td><td>YYYY-MM-DD, es. 2012-07-04</td></tr>
+<tr><td><code>time[(p)] [with time zone]</code></td><td>hh:mm:ss[.nnnnnnn], es. 17:40:00</td></tr>
+<tr><td><code>timestamp[(p)] [with time zone]</code></td><td>es. 2012-07-04 17:40:00</td></tr>
+<tr><td>Intervalli</td><td><code>interval prima [to ultima]</code></td><td>es. <code>interval year to month</code>, <code>interval day to second</code></td></tr></table>
+<p>Nei float la parte intera della mantissa binaria vale sempre 1, quindi non viene memorizzata: si «risparmia» un bit.</p>
+<div class="ex">
+<pre>CodiceFiscale  char(16)          -- sempre 16 caratteri
+Cognome        varchar(40)       -- al più 40 caratteri
+Prezzo         numeric(6,2)      -- es. 1299.90 (max 9999.99)
+Peso           real              -- es. 72.35, valore approssimato
+DataNascita    date              -- es. 2003-11-25
+Durata         interval day to second</pre>
+</div>
+
+<h2>4.3 Schemi e tabelle: create schema, create table</h2>
+<p><code>create schema</code> definisce uno schema, cioè una collezione di oggetti (tabelle, domini, viste):</p>
+<pre>create schema [NomeSchema] [[authorization] Autorizzazione] { DefElementoSchema }</pre>
+<p><code>create table</code> definisce uno schema di relazione e ne crea un'<b>istanza vuota</b>, specificando attributi, domini e vincoli:</p>
+<pre>create table NomeTabella (
+   NomeAttributo Dominio [ValoreDiDefault] [Vincoli]
+   {, NomeAttributo Dominio [ValoreDiDefault] [Vincoli] }
+   AltriVincoli
+)</pre>
+<div class="ex">
+<pre>create schema ilMioSchema;
+
+create table Dipartimento (
+   CodDip  varchar(20) primary key,
+   Nome    varchar(40),
+   Citta   varchar(60)
+)</pre>
+<p>Si ottiene la tabella vuota Dipartimento(<u>CodDip</u>, Nome, Citta).</p>
+</div>
+<p><code>primary key</code> può comparire <b>una sola volta per tabella</b>. Con chiave su un solo attributo si può scrivere accanto all'attributo o in fondo (con o senza nome di vincolo via <code>constraint</code>); con chiave su <b>più attributi</b> va scritta in fondo.</p>
+<div class="ex">
+<p>Tre definizioni equivalenti (chiave su un attributo):</p>
+<div class="grid2"><pre>create table Dipartimento (
+  nome  varchar(10) primary key,
+  citta varchar(20)
+)</pre><pre>create table Dipartimento (
+  nome  varchar(10),
+  citta varchar(20),
+  primary key (nome)
+)</pre></div>
+<pre>create table Dipartimento (
+  nome  varchar(10),
+  citta varchar(20),
+  constraint nomeVincolo primary key (nome)
+)</pre>
+<p>Chiave composta, corretta:</p>
+<pre>create table Impiegato (
+  Nome    varchar(20),
+  Cognome varchar(20),
+  constraint PK_IMP primary key (Cognome, Nome)
+)</pre>
+</div>
+<div class="ex err">
+<pre>create table Dipartimento (
+  nome  varchar(10) primary key,
+  citta varchar(20) primary key      -- ERRORE: due primary key
+)</pre>
+<p>Se si vuole che la chiave sia (nome, citta) bisogna scrivere <code>primary key (nome, citta)</code> in fondo.</p>
+</div>
+
+<h2>4.4 Domini personalizzati: create domain</h2>
+<p>Si possono creare nuovi domini a partire da quelli predefiniti, con eventuale default e vincoli:</p>
+<pre>create domain NomeDominio as TipoDiDato [ValoreDiDefault] [Vincolo]</pre>
+<div class="ex">
+<pre>create domain CodiceFiscale as char(16);
+create domain Voto as smallint default 18 check (value between 18 and 30);
+
+create table Esame (
+  Studente  CodiceFiscale,
+  Corso     varchar(10),
+  VotoEsame Voto
+)</pre>
+<p>Il dominio Voto si definisce una volta e si riusa in tutte le tabelle che contengono voti.</p>
+</div>
+
+<h2>4.5 Vincoli intrarelazionali in SQL</h2>
+<p>Un vincolo può stare nella definizione di un dominio o di una tabella. I vincoli intrarelazionali coinvolgono una sola relazione:</p>
+<ul>
+<li><b>not null</b>: il valore nullo non è ammesso, il valore va sempre specificato.</li>
+<li><b>unique</b>: l'attributo (o l'insieme di attributi) è una (super)chiave; righe diverse non possono avere gli stessi valori. Definisce chiavi <b>non primarie</b>.</li>
+<li><b>primary key</b>: la chiave primaria, una per tabella; implica <code>not null</code> (che si può omettere).</li>
+<li><b>check</b>: condizione generica sui valori.</li>
+</ul>
+<div class="ex">
+<pre>create table Impiegato (
+  Matricola numeric(5) primary key,          -- chiave primaria: implica not null
+  Nome      varchar(20) not null,
+  Cognome   varchar(20) not null,
+  Telefono  varchar(20) unique,              -- due impiegati non hanno lo stesso telefono
+  Stipendio numeric(9,2) check (Stipendio &gt; 0),
+  unique (Cognome, Nome)                     -- non due impiegati con stesso cognome E nome
+)</pre>
+<p>Attenzione: <code>unique (Cognome, Nome)</code> permette «Rossi Mario» e «Rossi Anna», ma non due «Rossi Mario». Scrivere <code>Cognome … unique, Nome … unique</code> sarebbe molto più restrittivo: non potrebbero esistere due Rossi.</p>
+</div>
+
+<h2>4.6 Vincoli interrelazionali: references e foreign key</h2>
+<p>Un vincolo di integrità referenziale lega i valori di un attributo della tabella <b>interna</b> (quella che riferisce) ai valori di un attributo della tabella <b>esterna</b>: per ogni riga interna, il valore, <b>se diverso da NULL</b>, deve comparire tra i valori dell'attributo esterno.</p>
+<p>L'attributo riferito nella tabella esterna deve avere <b>almeno un vincolo unique</b>; di solito è la chiave primaria, ma non è obbligatorio.</p>
+<ul>
+<li><b>references</b>: accanto all'attributo, indica tabella e attributo esterni;</li>
+<li><b>foreign key</b>: in fondo, quando il legame coinvolge un <b>insieme</b> di attributi.</li>
+</ul>
+<div class="ex">
+<pre>create table Infrazioni (
+  Codice  char(6) not null primary key,
+  DataInf date    not null,
+  Vigile  integer not null
+          references Vigili(Matricola),          -- legame su un attributo
+  Prov    char(2),
+  Numero  char(6),
+  foreign key (Prov, Numero)
+          references Auto(Prov, Numero)          -- legame su due attributi
+)</pre>
+<p>Vigile può valere solo una matricola presente in Vigili; (Prov, Numero) solo una targa presente in Auto. Vigile e Matricola hanno lo stesso tipo (integer).</p>
+</div>
+
+<h2>4.7 Politiche di reazione alle violazioni</h2>
+<p>Se si modifica la tabella <b>interna</b> inserendo un valore senza corrispondenza, l'operazione viene (tipicamente) <b>rifiutata</b>. Se invece si modifica o cancella un valore nella tabella <b>esterna</b>, si può stabilire come reagire:</p>
+<pre>on &lt;delete | update&gt; &lt;cascade | set null | set default | no action&gt;</pre>
+<table><tr><th>Politica</th><th>Effetto sulla tabella interna</th></tr>
+<tr><td><code>cascade</code></td><td>la cancellazione/modifica si propaga a tutte le righe che riferivano il valore</td></tr>
+<tr><td><code>set null</code></td><td>dove c'era il valore non più presente si mette NULL</td></tr>
+<tr><td><code>set default</code></td><td>come set null, ma si mette il valore di default dell'attributo</td></tr>
+<tr><td><code>no action</code></td><td>non è «nessuna azione»: <b>blocca</b> la modifica o cancellazione nella tabella esterna</td></tr></table>
+<div class="ex">
+<pre>foreign key (Prov, Numero) references Auto(Prov, Numero)
+   on delete set null
+   on update cascade</pre>
+<ul><li>Si <b>cancella</b> l'auto PR-839548 da Auto → nelle infrazioni 64521 e 73321 Prov e Numero diventano NULL.</li>
+<li>Si <b>corregge</b> la targa TO-E39548 in TO-E39549 → anche l'infrazione 53524 viene aggiornata a TO-E39549.</li></ul>
+</div>
+
+<h2>4.8 Modifica degli schemi: alter e drop</h2>
+<p><code>alter</code> modifica domini e tabelle:</p>
+<pre>alter domain NomeDominio &lt; set default ValDefault | drop default
+                         | add constraint DefVincolo | drop constraint NomeVincolo &gt;
+
+alter table NomeTabella &lt; alter column NomeAttributo &lt;set default ValDef | drop default&gt;
+                        | add constraint DefVincolo | drop constraint NomeVincolo
+                        | add column DefAttributo | drop column NomeAttributo &gt;</pre>
+<div class="ex">
+<pre>alter table Auto add column DataImmatr date</pre>
+<table><caption>Auto dopo l'alter</caption><tr><th>Prov</th><th>Numero</th><th>Proprietario</th><th>DataImmatr</th></tr><tr><td>MI</td><td>39548K</td><td>Rossi Mario</td><td class="n">NULL</td></tr><tr><td>TO</td><td>E39548</td><td>Rossi Mario</td><td class="n">NULL</td></tr><tr><td>PR</td><td>839548</td><td>Neri Luca</td><td class="n">NULL</td></tr></table>
+<p>È cambiato solo lo schema: le righe già presenti hanno NULL nella nuova colonna.</p>
+</div>
+<p><code>drop</code> elimina schemi, domini, tabelle, viste, asserzioni:</p>
+<pre>drop &lt;schema | domain | table | view | assertion&gt; NomeElemento [restrict | cascade]</pre>
+<ul><li><b>restrict</b> (default): il comando non viene eseguito se ci sono oggetti non vuoti o dipendenti;</li>
+<li><b>cascade</b>: reazione a catena, vengono rimossi anche gli elementi che dipendono da quello eliminato. Da usare con grande cautela.</li></ul>
+<div class="ex">
+<p>Infrazioni ha una foreign key verso Auto.</p>
+<p><code>drop table Auto restrict</code> → <b>rifiutato</b>, non succede nulla.</p>
+<p><code>drop table Auto cascade</code> → Auto viene eliminata e l'eliminazione si propaga anche a Infrazioni, che dipendeva da Auto tramite il vincolo.</p>
+</div>
+
+{{QUIZ:sqlddl}}

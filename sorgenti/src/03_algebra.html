@@ -1,0 +1,160 @@
+
+<section class="part"><div class="num">3</div><h1>Algebra relazionale e operatore di join</h1><p>I linguaggi per le basi di dati e gli operatori che trasformano relazioni in relazioni.</p></section>
+
+<h2>3.1 Linguaggi per basi di dati</h2>
+<p>Si possono fare operazioni sullo <b>schema</b> e sui <b>dati</b>:</p>
+<ul>
+<li><b>DDL</b> (Data Definition Language): creazione, modifica, cancellazione di schemi;</li>
+<li><b>DML</b> (Data Manipulation Language): interrogazioni e aggiornamenti.
+ <ul><li><b>Aggiornamento</b>: data un'istanza, produce un'altra istanza <b>sullo stesso schema</b>.</li>
+ <li><b>Interrogazione</b>: data un'istanza, produce una <b>relazione</b> su un dato schema.</li></ul></li>
+</ul>
+<p>I linguaggi di interrogazione sono <b>dichiarativi</b> (specificano <i>che cosa</i> si vuole) o <b>procedurali</b> (specificano <i>come</i> ottenerlo).</p>
+<table><tr><th>Linguaggio</th><th>Tipo</th></tr>
+<tr><td>Algebra relazionale</td><td>procedurale</td></tr>
+<tr><td>Calcolo relazionale</td><td>dichiarativo, solo teorico</td></tr>
+<tr><td>SQL</td><td>parzialmente dichiarativo, reale</td></tr>
+<tr><td>QBE (Query by Example)</td><td>dichiarativo, reale</td></tr></table>
+<div class="ex">
+<p>Richiesta: «nomi degli impiegati che guadagnano più di 50».</p>
+<p><b>Dichiarativo (SQL)</b>: <code>select Nome from Impiegati where Stipendio &gt; 50</code> → dico solo cosa voglio.</p>
+<p><b>Procedurale (algebra)</b>: <code>π Nome (σ Stipendio&gt;50 (Impiegati))</code> → prima seleziono le righe, poi proietto la colonna: indico i passi.</p>
+</div>
+<p>L'<b>algebra relazionale</b> è un insieme di operatori su relazioni che producono relazioni e quindi possono essere <b>composti</b>: unione, intersezione, differenza, ridenominazione, selezione, proiezione, join (naturale, prodotto cartesiano, theta-join).</p>
+
+<h2>3.2 Operatori insiemistici</h2>
+<p>Le relazioni sono insiemi, quindi si possono usare gli operatori insiemistici, ma <b>solo tra relazioni definite sugli stessi attributi</b> (altrimenti il risultato non sarebbe una relazione sensata).</p>
+<ul>
+<li><b>Unione</b> r1 ∪ r2: tuple che stanno in r1, in r2 o in entrambe.</li>
+<li><b>Intersezione</b> r1 ∩ r2: tuple che stanno sia in r1 sia in r2.</li>
+<li><b>Differenza</b> r1 − r2: tuple di r1 che non stanno in r2.</li>
+</ul>
+<div class="ex">
+<div class="tabs">
+<table><caption>Laureati</caption><tr><th>Matricola</th><th>Nome</th><th>Età</th></tr><tr><td>7274</td><td>Rossi</td><td>42</td></tr><tr><td>7432</td><td>Neri</td><td>54</td></tr><tr><td>9824</td><td>Verdi</td><td>45</td></tr></table>
+<table><caption>Specialisti</caption><tr><th>Matricola</th><th>Nome</th><th>Età</th></tr><tr><td>9297</td><td>Neri</td><td>33</td></tr><tr><td>7432</td><td>Neri</td><td>54</td></tr><tr><td>9824</td><td>Verdi</td><td>45</td></tr></table>
+</div>
+<div class="tabs">
+<table><caption>Laureati ∪ Specialisti</caption><tr><th>Matricola</th><th>Nome</th><th>Età</th></tr><tr><td>7274</td><td>Rossi</td><td>42</td></tr><tr><td>7432</td><td>Neri</td><td>54</td></tr><tr><td>9824</td><td>Verdi</td><td>45</td></tr><tr><td>9297</td><td>Neri</td><td>33</td></tr></table>
+<table><caption>Laureati ∩ Specialisti</caption><tr><th>Matricola</th><th>Nome</th><th>Età</th></tr><tr><td>7432</td><td>Neri</td><td>54</td></tr><tr><td>9824</td><td>Verdi</td><td>45</td></tr></table>
+<table><caption>Laureati − Specialisti</caption><tr><th>Matricola</th><th>Nome</th><th>Età</th></tr><tr><td>7274</td><td>Rossi</td><td>42</td></tr></table>
+</div>
+<p>Nell'unione le tuple comuni (7432, 9824) compaiono una volta sola: il risultato è un insieme.</p>
+</div>
+
+<h2>3.3 Ridenominazione</h2>
+<p>La <b>ridenominazione</b> ρ è un operatore <b>monadico</b> (un solo argomento) che cambia il nome degli attributi lasciando inalterato il contenuto. Serve a superare il limite degli operatori insiemistici.</p>
+<p>Sintassi: <code>ρ NuovoNome ← VecchioNome (Operando)</code></p>
+<div class="ex">
+<div class="tabs">
+<table><caption>Paternità</caption><tr><th>Padre</th><th>Figlio</th></tr><tr><td>Adamo</td><td>Caino</td></tr><tr><td>Adamo</td><td>Abele</td></tr><tr><td>Abramo</td><td>Isacco</td></tr></table>
+<table><caption>Maternità</caption><tr><th>Madre</th><th>Figlio</th></tr><tr><td>Eva</td><td>Caino</td></tr><tr><td>Eva</td><td>Set</td></tr><tr><td>Sara</td><td>Isacco</td></tr></table>
+</div>
+<p>Paternità ∪ Maternità <b>non si può fare</b>: gli attributi sono diversi (Padre ≠ Madre). Si ridenomina prima:</p>
+<p><code>ρ Genitore←Padre (Paternità) ∪ ρ Genitore←Madre (Maternità)</code></p>
+<table><caption>Risultato</caption><tr><th>Genitore</th><th>Figlio</th></tr><tr><td>Adamo</td><td>Caino</td></tr><tr><td>Adamo</td><td>Abele</td></tr><tr><td>Abramo</td><td>Isacco</td></tr><tr><td>Eva</td><td>Caino</td></tr><tr><td>Eva</td><td>Set</td></tr><tr><td>Sara</td><td>Isacco</td></tr></table>
+</div>
+
+<h2>3.4 Selezione</h2>
+<p>La <b>selezione</b> σ è un operatore monadico che produce un risultato con <b>lo stesso schema</b> dell'operando, contenente solo le ennuple che soddisfano una condizione booleana (come quelle dei vincoli di ennupla).</p>
+<p>Sintassi: <code>σ Condizione (Operando)</code></p>
+<div class="ex">
+<table><caption>Impiegati</caption><tr><th>Matricola</th><th>Cognome</th><th>Filiale</th><th>Stipendio</th></tr>
+<tr><td>7309</td><td>Rossi</td><td>Roma</td><td>55</td></tr><tr><td>5998</td><td>Neri</td><td>Milano</td><td>64</td></tr><tr><td>9553</td><td>Bruni</td><td>Milano</td><td>44</td></tr><tr><td>5698</td><td>Neri</td><td>Napoli</td><td>64</td></tr></table>
+<div class="tabs">
+<table><caption>σ Stipendio&gt;50 (Impiegati)</caption><tr><th>Matricola</th><th>Cognome</th><th>Filiale</th><th>Stipendio</th></tr><tr><td>7309</td><td>Rossi</td><td>Roma</td><td>55</td></tr><tr><td>5998</td><td>Neri</td><td>Milano</td><td>64</td></tr><tr><td>5698</td><td>Neri</td><td>Napoli</td><td>64</td></tr></table>
+<table><caption>σ Stipendio&gt;50 ∧ Filiale='Napoli' (Impiegati)</caption><tr><th>Matricola</th><th>Cognome</th><th>Filiale</th><th>Stipendio</th></tr><tr><td>5698</td><td>Neri</td><td>Napoli</td><td>64</td></tr></table>
+</div>
+</div>
+
+<h2>3.5 Proiezione</h2>
+<p>La <b>proiezione</b> π è un operatore monadico che produce un risultato con <b>solo una parte degli attributi</b>; tutte le ennuple dell'operando contribuiscono al risultato.</p>
+<p>Sintassi: <code>π ListaAttributi (Operando)</code></p>
+<div class="ex">
+<p>Sempre sulla tabella Impiegati del paragrafo precedente:</p>
+<div class="tabs">
+<table><caption>π Matricola, Cognome (Impiegati)</caption><tr><th>Matricola</th><th>Cognome</th></tr><tr><td>7309</td><td>Rossi</td></tr><tr><td>5998</td><td>Neri</td></tr><tr><td>9553</td><td>Bruni</td></tr><tr><td>5698</td><td>Neri</td></tr></table>
+<table><caption>π Cognome (Impiegati)</caption><tr><th>Cognome</th></tr><tr><td>Rossi</td></tr><tr><td>Neri</td></tr><tr><td>Bruni</td></tr></table>
+</div>
+<p>Nella seconda proiezione «Neri» compare una volta sola: il risultato è una relazione, quindi non ha duplicati. Le tuple sono 3, non 4.</p>
+</div>
+<p>Selezione e proiezione sono <b>ortogonali</b>: la selezione è una decomposizione <b>orizzontale</b> (taglia righe), la proiezione una decomposizione <b>verticale</b> (taglia colonne). Si combinano facilmente.</p>
+<div class="ex">
+<p>«Matricola e cognome degli impiegati che guadagnano più di 50»: <code>π Matricola, Cognome (σ Stipendio&gt;50 (Impiegati))</code> → (7309, Rossi), (5998, Neri), (5698, Neri).</p>
+</div>
+
+<h2>3.6 Join naturale</h2>
+<p>Il <b>join</b> è l'operatore più caratteristico dell'algebra relazionale: correla dati in relazioni diverse <b>confrontando i loro valori</b>, cioè sfrutta il fatto che il modello è basato su valori. Ha varie forme: join naturale, join esterno, semijoin, prodotto cartesiano, theta-join ed equi-join.</p>
+<p>Il <b>join naturale</b> ⋈ correla le tuple con <b>valori uguali negli attributi con lo stesso nome</b>. Date r1(X1) e r2(X2), il risultato è definito su X1 ∪ X2:</p>
+<pre>r1 ⋈ r2 = { t su X1∪X2 | esistono t1 ∈ r1 e t2 ∈ r2 con t[X1] = t1 e t[X2] = t2 }</pre>
+<p>È <b>commutativo</b> (r1 ⋈ r2 = r2 ⋈ r1) e <b>associativo</b> (r1 ⋈ (r2 ⋈ r3) = (r1 ⋈ r2) ⋈ r3).</p>
+<p>Ricordando che <b>grado</b> = numero di attributi e <b>cardinalità</b> = numero di tuple:</p>
+<ul><li>grado del risultato ≤ somma dei gradi degli operandi;</li><li>0 ≤ cardinalità del risultato ≤ |r1| × |r2|.</li></ul>
+<div class="ex">
+<div class="tabs">
+<table><caption>r1</caption><tr><th>Impiegato</th><th>Reparto</th></tr><tr><td>Rossi</td><td>A</td></tr><tr><td>Neri</td><td>B</td></tr><tr><td>Bianchi</td><td>B</td></tr></table>
+<table><caption>r2</caption><tr><th>Reparto</th><th>Capo</th></tr><tr><td>A</td><td>Mori</td></tr><tr><td>B</td><td>Bruni</td></tr></table>
+<span class="arrow" style="align-self:center">→</span>
+<table><caption>r1 ⋈ r2</caption><tr><th>Impiegato</th><th>Reparto</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td>Mori</td></tr><tr><td>Neri</td><td>B</td><td>Bruni</td></tr><tr><td>Bianchi</td><td>B</td><td>Bruni</td></tr></table>
+</div>
+<p>Attributo comune: Reparto. Grado 3 (≤ 2+2 = 4), cardinalità 3 (≤ 3×2 = 6). Ogni tupla di entrambe le relazioni contribuisce al risultato.</p>
+</div>
+
+<h3>Join completo, non completo e vuoto</h3>
+<ul>
+<li><b>Join completo</b>: ogni tupla di entrambi gli operandi contribuisce al risultato (come sopra).</li>
+<li><b>Join non completo</b>: alcune tuple non trovano corrispondenza e restano fuori; si chiamano <b>tuple dangling</b>.</li>
+<li><b>Join vuoto</b>: nessuna tupla contribuisce, il risultato è la relazione vuota.</li>
+</ul>
+<div class="ex">
+<div class="tabs">
+<table><caption>r1</caption><tr><th>Impiegato</th><th>Reparto</th></tr><tr><td><b>Rossi</b></td><td><b>A</b></td></tr><tr><td>Neri</td><td>B</td></tr><tr><td>Bianchi</td><td>B</td></tr></table>
+<table><caption>r2</caption><tr><th>Reparto</th><th>Capo</th></tr><tr><td>B</td><td>Mori</td></tr><tr><td><b>C</b></td><td><b>Bruni</b></td></tr></table>
+<span class="arrow" style="align-self:center">→</span>
+<table><caption>r1 ⋈ r2 (non completo)</caption><tr><th>Impiegato</th><th>Reparto</th><th>Capo</th></tr><tr><td>Neri</td><td>B</td><td>Mori</td></tr><tr><td>Bianchi</td><td>B</td><td>Mori</td></tr></table>
+</div>
+<p>(Rossi, A) e (C, Bruni) sono <b>dangling</b>: il reparto A non ha capo in r2, il reparto C non ha impiegati in r1.</p>
+<p>Se r2 contenesse solo i reparti C e D, il join sarebbe <b>vuoto</b>.</p>
+</div>
+
+<h2>3.7 Join esterno</h2>
+<p>Il join naturale perde le tuple senza corrispondenza, e con esse informazioni magari importanti. Il <b>join esterno</b> mantiene quelle tuple, <b>estendendole con valori nulli</b>:</p>
+<ul>
+<li><b>sinistro</b> (⋈<sub>left</sub>): mantiene tutte le ennuple del <b>primo</b> operando;</li>
+<li><b>destro</b> (⋈<sub>right</sub>): mantiene tutte le ennuple del <b>secondo</b> operando;</li>
+<li><b>completo</b> (⋈<sub>full</sub>): mantiene tutte le ennuple di <b>entrambi</b>.</li>
+</ul>
+<div class="ex">
+<p>Stesse r1 e r2 dell'esempio precedente. Vogliamo tutti gli impiegati con il capo reparto, se noto.</p>
+<div class="tabs">
+<table><caption>r1 ⋈left r2</caption><tr><th>Impiegato</th><th>Reparto</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td class="n">NULL</td></tr><tr><td>Neri</td><td>B</td><td>Mori</td></tr><tr><td>Bianchi</td><td>B</td><td>Mori</td></tr></table>
+<table><caption>r1 ⋈right r2</caption><tr><th>Impiegato</th><th>Reparto</th><th>Capo</th></tr><tr><td>Neri</td><td>B</td><td>Mori</td></tr><tr><td>Bianchi</td><td>B</td><td>Mori</td></tr><tr><td class="n">NULL</td><td>C</td><td>Bruni</td></tr></table>
+<table><caption>r1 ⋈full r2</caption><tr><th>Impiegato</th><th>Reparto</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td class="n">NULL</td></tr><tr><td>Neri</td><td>B</td><td>Mori</td></tr><tr><td>Bianchi</td><td>B</td><td>Mori</td></tr><tr><td class="n">NULL</td><td>C</td><td>Bruni</td></tr></table>
+</div>
+<p>Con il join sinistro Rossi non si perde più: compare con Capo = NULL.</p>
+</div>
+
+<h2>3.8 Semijoin</h2>
+<p>Il <b>semijoin</b> r1 ⋉ r2 restituisce le tuple di r1 che <b>partecipano</b> al join con r2, con i soli attributi di r1:</p>
+<pre>r1 ⋉ r2 = { t ∈ r1 | esiste t2 ∈ r2 con t[X1∩X2] = t2[X1∩X2] }  =  π X1 (r1 ⋈ r2)</pre>
+<div class="ex">
+<p>Con r1 = {(Rossi, A), (Neri, B), (Bianchi, B)} e r2 = {(B, Mori), (C, Bruni)}:</p>
+<p>r1 ⋉ r2 = {(Neri, B), (Bianchi, B)} → gli impiegati il cui reparto ha un capo, senza la colonna Capo.</p>
+</div>
+
+<h2>3.9 Prodotto cartesiano, theta-join ed equi-join</h2>
+<p>Un join naturale tra relazioni <b>senza attributi in comune</b> combina ogni tupla con ogni altra: si chiama, impropriamente, <b>prodotto cartesiano</b> (impropriamente perché si ottengono tuple concatenate, non coppie). Il risultato ha sempre |r1| × |r2| tuple. Ha poca utilità pratica: accosta tuple che spesso non hanno alcun legame.</p>
+<p>Più utile è il <b>theta-join</b>: un prodotto cartesiano seguito da una selezione con condizione F.</p>
+<pre>r1 ⋈F r2 = σ F (r1 ⋈ r2)      (r1 e r2 senza attributi comuni)</pre>
+<p>Se F è una congiunzione di <b>uguaglianze</b> tra attributi di r1 e r2, si parla di <b>equi-join</b>. I DBMS reali non usano i nomi degli attributi per correlare le relazioni: usano theta-join ed equi-join, non il join naturale.</p>
+<div class="ex">
+<div class="tabs">
+<table><caption>Impiegati</caption><tr><th>Impiegato</th><th>Reparto</th></tr><tr><td>Rossi</td><td>A</td></tr><tr><td>Neri</td><td>B</td></tr><tr><td>Bianchi</td><td>B</td></tr></table>
+<table><caption>Reparti</caption><tr><th>Codice</th><th>Capo</th></tr><tr><td>A</td><td>Mori</td></tr><tr><td>B</td><td>Bruni</td></tr></table>
+</div>
+<p><b>Prodotto cartesiano</b> Impiegati ⋈ Reparti: 3 × 2 = <b>6 tuple</b>, tra cui (Rossi, A, B, Bruni), che non ha senso.</p>
+<p><b>Equi-join</b> Impiegati ⋈<sub>Reparto=Codice</sub> Reparti tiene solo le tuple sensate:</p>
+<table><tr><th>Impiegato</th><th>Reparto</th><th>Codice</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td>A</td><td>Mori</td></tr><tr><td>Neri</td><td>B</td><td>B</td><td>Bruni</td></tr><tr><td>Bianchi</td><td>B</td><td>B</td><td>Bruni</td></tr></table>
+</div>
+
+{{QUIZ:algebra}}

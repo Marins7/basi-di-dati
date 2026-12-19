@@ -1,0 +1,173 @@
+
+<section class="part"><div class="num">2</div><h1>Il modello relazionale</h1><p>Relazioni e tabelle, valori nulli, vincoli intrarelazionali, chiavi e vincoli interrelazionali.</p></section>
+
+<h2>2.1 Origini e idea di fondo</h2>
+<p>Il modello relazionale fu proposto da <b>E. F. Codd nel 1970</b> («A relational model for large shared data banks», <i>Communications of the ACM</i>) per favorire l'indipendenza dei dati. Arrivò nei DBMS reali solo nel <b>1981</b>, perché servivano realizzazioni efficienti e hardware adeguato.</p>
+<p>Combina un concetto intuitivo, la <b>tabella</b>, con uno matematicamente rigoroso, la <b>relazione</b>. È un modello logico «tradizionale» come il gerarchico e il reticolare; più recenti sono il modello a oggetti (poco diffuso), XML e NoSQL.</p>
+<p>La differenza decisiva: gerarchico e reticolare collegano i record con <b>puntatori</b> espliciti (struttura ad albero, semplice ma rigida; struttura a grafo, flessibile ma difficile da manutenere). Il relazionale è <b>basato su valori</b>: anche i riferimenti tra relazioni diverse sono rappresentati dai valori stessi.</p>
+<div class="ex">
+<div class="tabs">
+<table><caption>Studenti</caption><tr><th>Matricola</th><th>Cognome</th></tr><tr><td>6554</td><td>Rossi</td></tr><tr><td>8765</td><td>Neri</td></tr></table>
+<table><caption>Esami</caption><tr><th>Studente</th><th>Voto</th><th>Corso</th></tr><tr><td>6554</td><td>30</td><td>01</td></tr><tr><td>8765</td><td>27</td><td>04</td></tr></table>
+<table><caption>Corsi</caption><tr><th>Codice</th><th>Titolo</th></tr><tr><td>01</td><td>Analisi</td></tr><tr><td>04</td><td>Basi di dati</td></tr></table>
+</div>
+<p>Esami non contiene un «puntatore» allo studente: contiene il <b>valore</b> 6554, lo stesso che compare in Studenti. Basta leggere i valori per sapere che Rossi ha preso 30 in Analisi.</p>
+</div>
+<p>Vantaggi dell'approccio basato su valori: si rappresenta solo ciò che è rilevante (nessuna informazione «di supporto» per collegare i dati); l'informazione si trasferisce facilmente tra contesti; non c'è legame tra rappresentazione logica e fisica (a livello fisico i puntatori esistono, ma non sono visibili né necessari a livello logico). Inoltre il modello è semplice, ha una solida base teorica ed è scalabile.</p>
+<p>Il termine «relazione» ha tre accezioni: <b>relazione matematica</b> (teoria degli insiemi, da cui derivano le altre), <b>relazione del modello relazionale</b>, e <b>relationship</b> del modello E-R (tradotta anche «associazione» o «correlazione»).</p>
+
+<h2>2.2 Prodotto cartesiano e relazione matematica</h2>
+<p>Dati due insiemi D1 e D2, il <b>prodotto cartesiano</b> D1 × D2 è l'insieme delle coppie ordinate (v1, v2) con v1 ∈ D1 e v2 ∈ D2. Si estende a n insiemi: D1 × … × Dn è l'insieme delle n-uple (d1, …, dn) con di ∈ Di.</p>
+<p>Una <b>relazione matematica</b> su D1, …, Dn è un <b>sottoinsieme</b> di D1 × … × Dn; i Di sono i <b>domini</b>. Il numero n è il <b>grado</b>, il numero di n-uple è la <b>cardinalità</b>.</p>
+<div class="ex">
+<p>D1 = {a, b}, D2 = {x, y, z}</p>
+<p>D1 × D2 = {(a,x), (a,y), (a,z), (b,x), (b,y), (b,z)} → 6 coppie.</p>
+<p>r = {(a,x), (a,z), (b,y)} è una relazione su D1, D2: <b>grado 2</b>, <b>cardinalità 3</b>.</p>
+</div>
+<p>Proprietà che derivano dall'essere un <b>insieme</b>:</p>
+<ul>
+<li>le n-uple sono <b>distinte</b> (non esistono due elementi uguali);</li>
+<li><b>non c'è ordinamento</b> tra le n-uple;</li>
+<li>ogni n-upla al suo interno è <b>ordinata</b>: l'i-esimo valore viene dall'i-esimo dominio (struttura <b>posizionale</b>).</li>
+</ul>
+<div class="ex">
+<p>Partite(Casa, Ospite, RetiCasa, RetiOspite) con domini stringa, stringa, intero, intero. La tupla (Juve, Lazio, 3, 1) è diversa da (Lazio, Juve, 3, 1): <b>la posizione conta</b>. Scrivere le partite in un altro ordine invece dà <b>la stessa relazione</b>.</p>
+</div>
+
+<h2>2.3 Relazioni con attributi e tabelle</h2>
+<p>Per non dipendere dalla posizione, a ogni dominio si associa un nome unico, l'<b>attributo</b>, che ne descrive il ruolo e diventa l'intestazione della colonna. Con gli attributi l'ordine delle colonne non è più significativo (notazione <b>non posizionale</b>). Un elemento di una relazione con attributi si chiama <b>tupla</b>.</p>
+<p>Una relazione si può sempre rappresentare con una tabella, ma non ogni tabella è una relazione. Una tabella rappresenta una relazione solo se:</p>
+<ol><li>le righe sono diverse fra loro;</li><li>le intestazioni delle colonne sono diverse fra loro;</li><li>i valori di ogni colonna sono omogenei.</li></ol>
+<p>In una tabella che rappresenta una relazione, l'ordine di righe e colonne è irrilevante.</p>
+<div class="ex err">
+<table><tr><th>Nome</th><th>Nome</th><th>Età</th></tr><tr><td>Anna</td><td>Bianchi</td><td>23</td></tr><tr><td>Luca</td><td>Neri</td><td>ventuno</td></tr><tr><td>Luca</td><td>Neri</td><td>ventuno</td></tr></table>
+<p>Non è una relazione per tre motivi: due colonne hanno la stessa intestazione (Nome); la colonna Età mescola numeri e parole (valori non omogenei); le ultime due righe sono identiche.</p>
+</div>
+
+<h2>2.4 Basi di dati relazionali: schemi e istanze</h2>
+<p>Una base di dati relazionale è formata da più relazioni collegate, ove necessario, da valori comuni.</p>
+<ul>
+<li><b>Schema di relazione</b>: un nome più un insieme di attributi, es. <code>Studente(Matricola, Nome)</code>.</li>
+<li><b>Schema di base di dati</b>: un insieme di schemi di relazione con nomi diversi.</li>
+<li><b>Istanza di relazione</b> (o semplicemente relazione): un insieme di tuple.</li>
+<li><b>Istanza di base di dati</b> sullo schema R = {R1, …, Rn}: un insieme di relazioni r = {r1, …, rn}, dove ogni ri è una relazione sullo schema Ri.</li>
+</ul>
+<div class="ex">
+<p>Schema: <code>{ Studente(Matricola, Nome), Corsi(Codice, Titolo, Docente), Esami(Studente, Corso, Voto) }</code></p>
+<p>Un'istanza di Esami: {(6554, 01, 30), (8765, 04, 27)}. Lo schema dice «ogni esame ha studente, corso e voto»; l'istanza dice quali esami sono stati effettivamente sostenuti oggi.</p>
+</div>
+
+<h2>2.5 Informazione incompleta e valore nullo</h2>
+<p>Il modello relazionale impone una struttura rigida: si possono memorizzare solo <b>ennuple</b> (sinonimo di tuple) conformi allo schema. Ma i dati reali possono essere incompleti.</p>
+<p>Usare un valore del dominio «non utilizzato» (0, stringa vuota, «99») per indicare l'assenza di informazione è <b>concettualmente scorretto</b>: quei valori potrebbero non esistere o diventare significativi, e le applicazioni dovrebbero conoscerne il significato speciale.</p>
+<p>La soluzione è il <b>valore nullo</b> (<code>NULL</code>): un valore aggiuntivo che denota l'assenza di un valore del dominio ma <b>non appartiene al dominio</b>. Può indicare un valore <b>sconosciuto</b>, <b>inesistente</b> o <b>senza informazione</b>, ma i DBMS non distinguono questi casi.</p>
+<div class="ex">
+<table><caption>Persone</caption><tr><th>Cognome</th><th>Nome</th><th>SecondoNome</th><th>Telefono</th></tr>
+<tr><td>Rossi</td><td>Maria</td><td>Luisa</td><td>081 123456</td></tr>
+<tr><td>Bianchi</td><td>Paolo</td><td class="n">NULL</td><td class="n">NULL</td></tr></table>
+<p>Per Paolo Bianchi il secondo nome è <b>inesistente</b> (non ce l'ha), il telefono è forse <b>sconosciuto</b>. In entrambi i casi si scrive NULL. Scrivere «0» nel telefono sarebbe sbagliato: 0 potrebbe sembrare un numero vero.</p>
+</div>
+<p>Il NULL va usato con attenzione: se compare dove serve a identificare o collegare le tuple (es. la matricola), i dati collegati diventano inutilizzabili e tuple diverse potrebbero risultare indistinguibili.</p>
+
+<h2>2.6 Vincoli di integrità intrarelazionali</h2>
+<p>Un <b>vincolo di integrità</b> è una proprietà che le istanze devono soddisfare per rappresentare informazioni corrette. Formalmente è un <b>predicato</b>: associa a ogni istanza vero o falso. Un'istanza è <b>lecita</b> (corretta, consistente) se soddisfa tutti i vincoli dello schema.</p>
+<p>Se il DBMS supporta un vincolo, ne impedisce la violazione; altrimenti la verifica spetta all'utente o al programmatore.</p>
+<ul>
+<li><b>Intrarelazionali</b>: coinvolgono una sola relazione.
+ <ul><li><b>Vincoli di ennupla</b>: condizioni su ciascuna ennupla, indipendentemente dalle altre.</li>
+ <li><b>Vincoli su valori</b> (o <b>di dominio</b>): riguardano singoli valori.</li></ul></li>
+<li><b>Interrelazionali</b>: coinvolgono due o più relazioni.</li>
+</ul>
+<div class="ex">
+<table><caption>Esami</caption><tr><th>Studente</th><th>Voto</th><th>Lode</th><th>Corso</th></tr>
+<tr><td>276545</td><td style="color:#b3261e"><b>32</b></td><td></td><td>01</td></tr>
+<tr><td>276545</td><td>30</td><td>e lode</td><td>02</td></tr>
+<tr><td>787643</td><td>27</td><td style="color:#b3261e"><b>e lode</b></td><td>03</td></tr></table>
+<p><b>Vincolo di dominio</b>: <code>(Voto ≥ 18) AND (Voto ≤ 30)</code> → violato dalla prima riga (32).</p>
+<p><b>Vincolo di ennupla</b>: <code>(Voto = 30) OR NOT (Lode = 'e lode')</code> → violato dalla terza riga (lode con 27).</p>
+</div>
+
+<h2>2.7 Chiavi</h2>
+<p>Una <b>chiave</b> è un insieme di attributi che identifica le ennuple di una relazione.</p>
+<ul>
+<li>K è una <b>superchiave</b> di r se r non contiene due ennuple distinte t1, t2 con t1[K] = t2[K].</li>
+<li>K è una <b>chiave</b> se è una <b>superchiave minimale</b>: non contiene un'altra superchiave.</li>
+</ul>
+<div class="ex">
+<table><caption>Studenti</caption><tr><th>Matricola</th><th>Cognome</th><th>Nome</th><th>Corso</th><th>DataNascita</th></tr>
+<tr><td>27655</td><td>Rossi</td><td>Mario</td><td>Ing. Inf.</td><td>5/12/78</td></tr>
+<tr><td>78763</td><td>Rossi</td><td>Mario</td><td>Ing. Civile</td><td>3/11/76</td></tr>
+<tr><td>65432</td><td>Neri</td><td>Piero</td><td>Ing. Mecc.</td><td>10/7/79</td></tr>
+<tr><td>87654</td><td>Neri</td><td>Mario</td><td>Ing. Inf.</td><td>3/11/76</td></tr></table>
+<ul>
+<li>{Matricola} è superchiave e ha un solo attributo → è una <b>chiave</b>.</li>
+<li>{Matricola, Cognome} è superchiave ma <b>non minimale</b> (contiene Matricola).</li>
+<li>{Cognome, Nome, DataNascita} è superchiave e minimale → anche questa è una chiave, ma <b>casuale</b>: vale per questa istanza, mentre in generale due studenti possono avere stessi dati anagrafici.</li>
+<li>{Cognome, Nome} <b>non</b> è superchiave: ci sono due «Rossi Mario».</li>
+</ul>
+</div>
+<p>Poiché una relazione è un insieme, non contiene ennuple uguali: l'insieme di <b>tutti</b> i suoi attributi è sempre una superchiave, quindi <b>ogni relazione ha almeno una chiave</b>. Le chiavi garantiscono che ogni dato sia accessibile e permettono di correlare dati in relazioni diverse.</p>
+
+<h3>Chiavi e valori nulli: la chiave primaria</h3>
+<p>Se una chiave contiene NULL, non identifica più le ennuple né permette i riferimenti da altre relazioni. Per questo si definisce la <b>chiave primaria</b>: una chiave su cui <b>non sono ammessi valori nulli</b>. Si indica <u>sottolineando</u> i suoi attributi.</p>
+<div class="ex">
+<p>Studenti(<u>Matricola</u>, Cognome, Nome, Corso, DataNascita). Se uno studente avesse Matricola = NULL, la tabella Esami non potrebbe più riferirsi a lui: per questo la matricola è chiave primaria e il DBMS rifiuta l'inserimento di un NULL.</p>
+</div>
+
+<h2>2.8 Integrità referenziale</h2>
+<p>Le informazioni in relazioni diverse sono correlate attraverso valori comuni, in particolare i valori delle <b>chiavi primarie</b>. Perché il collegamento funzioni, il valore usato come riferimento deve esistere davvero.</p>
+<p>Un <b>vincolo di integrità referenziale</b> (<i>foreign key</i>) fra gli attributi X di una relazione R1 e un'altra relazione R2 impone che i valori su X in R1 compaiano come valori della <b>chiave primaria di R2</b>. È il vincolo interrelazionale più importante. Si disegna come una freccia dalla tabella interna (che riferisce) a quella esterna (riferita).</p>
+<div class="ex">
+<div class="tabs">
+<table><caption>Infrazioni</caption><tr><th><u>Codice</u></th><th>Data</th><th>Vigile</th><th>Prov</th><th>Numero</th></tr>
+<tr><td>34321</td><td>1/2/95</td><td>3987</td><td>MI</td><td>39548K</td></tr>
+<tr><td>53524</td><td>4/3/95</td><td>3295</td><td>TO</td><td>E39548</td></tr>
+<tr><td>64521</td><td>5/4/96</td><td>3295</td><td>PR</td><td>839548</td></tr>
+<tr><td>73321</td><td>5/2/98</td><td>9345</td><td>PR</td><td>839548</td></tr></table>
+<table><caption>Vigili</caption><tr><th><u>Matricola</u></th><th>Cognome</th><th>Nome</th></tr>
+<tr><td>3987</td><td>Rossi</td><td>Luca</td></tr><tr><td>3295</td><td>Neri</td><td>Piero</td></tr><tr><td>9345</td><td>Neri</td><td>Mario</td></tr><tr><td>7543</td><td>Mori</td><td>Gino</td></tr></table>
+<table><caption>Auto</caption><tr><th><u>Prov</u></th><th><u>Numero</u></th><th>Proprietario</th></tr>
+<tr><td>MI</td><td>39548K</td><td>Rossi Mario</td></tr><tr><td>TO</td><td>E39548</td><td>Rossi Mario</td></tr><tr><td>PR</td><td>839548</td><td>Neri Luca</td></tr></table>
+</div>
+<p>Due vincoli di integrità referenziale:</p>
+<ul><li>Infrazioni.<b>Vigile</b> → Vigili (chiave Matricola): 3987, 3295, 9345 esistono tutti.</li>
+<li>Infrazioni.(<b>Prov, Numero</b>) → Auto (chiave Prov, Numero): MI-39548K, TO-E39548, PR-839548 esistono tutte.</li></ul>
+<p>La base di dati è corretta: ogni infrazione si riferisce a un vigile e a un'auto esistenti.</p>
+</div>
+
+<h3>Violazioni e vincoli su più attributi</h3>
+<p>Il vincolo è violato quando un valore non corrisponde ad alcuna chiave primaria dell'altra relazione. Con chiavi composte, i valori devono comparire <b>nella stessa tupla</b>.</p>
+<div class="ex err">
+<p>Si aggiunge a Infrazioni la riga (88812, 7/3/98, 3987, <b>TO</b>, <b>39548K</b>). «TO» esiste in Auto e anche «39548K» esiste, ma <b>non nella stessa tupla</b>: l'auto TO-39548K non c'è. Il vincolo verso Auto è violato.</p>
+</div>
+<p>Una relazione può avere più vincoli verso la stessa tabella. In questo caso <b>l'ordine degli attributi è significativo</b>, perché i nomi da soli non bastano a stabilire le corrispondenze.</p>
+<div class="ex">
+<p>Incidenti(<u>Codice</u>, Data, ProvA, NumeroA, ProvB, NumeroB) registra due auto coinvolte. Vincoli:</p>
+<ul><li>(ProvA, NumeroA) → Auto(Prov, Numero)</li><li>(ProvB, NumeroB) → Auto(Prov, Numero)</li></ul>
+<p>L'ordine dice che ProvA corrisponde a Prov e NumeroA a Numero (e lo stesso per B).</p>
+</div>
+
+<h2>2.9 Valori nulli e azioni compensative</h2>
+<p>Con i valori nulli i vincoli referenziali possono essere resi <b>meno restrittivi</b>: un NULL nell'attributo che riferisce non viola il vincolo, semplicemente la tupla non è collegata.</p>
+<div class="ex">
+<div class="tabs">
+<table><caption>Impiegati</caption><tr><th><u>Matricola</u></th><th>Cognome</th><th>Progetto</th></tr>
+<tr><td>34321</td><td>Rossi</td><td>IDEA</td></tr><tr><td>53524</td><td>Neri</td><td>XYZ</td></tr><tr><td>64521</td><td>Verdi</td><td class="n">NULL</td></tr><tr><td>73032</td><td>Bianchi</td><td>IDEA</td></tr></table>
+<table><caption>Progetti</caption><tr><th><u>Codice</u></th><th>Inizio</th><th>Durata</th></tr>
+<tr><td>IDEA</td><td>01/2000</td><td>36</td></tr><tr><td>XYZ</td><td>07/2001</td><td>24</td></tr><tr><td>BOH</td><td>09/2001</td><td>24</td></tr></table>
+</div>
+<p>Verdi ha Progetto = NULL: non lavora (ancora) a nessun progetto. Il vincolo Impiegati.Progetto → Progetti <b>non è violato</b>.</p>
+</div>
+<p>Se un'operazione causa una violazione (tipicamente la <b>cancellazione</b> di una tupla riferita), il comportamento standard è il <b>rifiuto</b> dell'operazione. Si possono però definire <b>azioni compensative</b>:</p>
+<ul>
+<li><b>Eliminazione a cascata</b>: si eliminano anche le tuple che riferivano quella cancellata, finché la violazione scompare.</li>
+<li><b>Introduzione di valori nulli</b>: nelle tuple che riferivano il valore cancellato si inserisce NULL.</li>
+</ul>
+<div class="ex">
+<p>Con le tabelle sopra si cancella il progetto <b>XYZ</b>:</p>
+<ul><li><b>Rifiuto</b> (default): la cancellazione non avviene, perché Neri lavora a XYZ.</li>
+<li><b>Cascata</b>: viene eliminato anche l'impiegato Neri.</li>
+<li><b>Valori nulli</b>: Neri resta, ma il suo Progetto diventa NULL.</li></ul>
+</div>
+
+{{QUIZ:relazionale}}

@@ -1,0 +1,70 @@
+
+<section class="part"><div class="num">8</div><h1>Le viste</h1><p>Relazioni derivate: a cosa servono, come si interrogano e perché aggiornarle è difficile.</p></section>
+
+<h2>8.1 Relazioni di base e relazioni derivate</h2>
+<p>Riprendiamo l'architettura a tre livelli: <b>schema logico</b> (l'intera base di dati nel modello logico), <b>schema interno</b> (strutture fisiche) e <b>schema esterno</b> (una porzione di interesse, descritta con il modello logico; offre rappresentazioni diverse degli stessi dati).</p>
+<p>Nei sistemi moderni il livello esterno non è esplicito: si realizza con le <b>relazioni derivate</b>.</p>
+<ul><li><b>Relazioni di base</b>: hanno un contenuto autonomo.</li><li><b>Viste</b> (<i>views</i>) o <b>relazioni derivate</b>: il loro contenuto è funzione del contenuto di altre relazioni ed è definito per mezzo di <b>interrogazioni</b>.</li></ul>
+<p>Grazie alle viste le applicazioni diventano indipendenti dallo schema logico, e si possono disciplinare gli accessi: con le <b>autorizzazioni</b> si dà a gruppi di utenti accesso a un insieme di viste, che costituisce il loro livello esterno.</p>
+<div class="ex">
+<table><caption>Manifesto (relazione di base)</caption><tr><th>CorsoLaurea</th><th>Insegnamento</th><th>Anno</th></tr>
+<tr><td><b>L-31</b></td><td><b>Basi di dati</b></td><td><b>2</b></td></tr><tr><td><b>L-31</b></td><td><b>Programmazione</b></td><td><b>1</b></td></tr><tr><td>L-18</td><td>Economia aziendale</td><td>1</td></tr><tr><td><b>L-31</b></td><td><b>Reti di calcolatori</b></td><td><b>3</b></td></tr><tr><td>L-18</td><td>Marketing</td><td>2</td></tr></table>
+<p>Uno studente di Informatica (L-31) non deve accedere all'intera base di dati dell'ateneo, ma solo ai corsi del suo manifesto. Si crea una vista e gli si dà accesso solo a quella:</p>
+<pre>create view ManifestoInformatica as
+   select Insegnamento, Anno
+   from   Manifesto
+   where  CorsoLaurea = 'L-31'</pre>
+<p>In algebra: <code>ManifestoInformatica = π Insegnamento, Anno (σ CorsoLaurea='L-31' (Manifesto))</code> → (Basi di dati, 2), (Programmazione, 1), (Reti di calcolatori, 3).</p>
+</div>
+
+<h2>8.2 Viste materializzate e viste virtuali</h2>
+<p>Una vista si può definire anche usando altre viste, purché esista un <b>ordinamento</b> tra le relazioni derivate: ognuna è definita solo in termini di relazioni di base e di relazioni derivate che la precedono (niente definizioni circolari).</p>
+<table><tr><th></th><th>Viste materializzate</th><th>Relazioni virtuali (viste)</th></tr>
+<tr><td><b>Memorizzazione</b></td><td>effettivamente memorizzate nella base di dati</td><td>non memorizzate, usabili nelle query come se lo fossero</td></tr>
+<tr><td><b>Vantaggio</b></td><td>subito disponibili, non vanno calcolate</td><td>nessuna ridondanza, sempre aggiornate</td></tr>
+<tr><td><b>Svantaggi</b></td><td>ridondanza; appesantiscono gli aggiornamenti (vanno aggiornate quando cambiano le relazioni da cui derivano)</td><td>vanno ricalcolate a ogni interrogazione</td></tr>
+<tr><td><b>Supporto DBMS</b></td><td>raro</td><td>tutti i DBMS</td></tr></table>
+<p>D'ora in poi «vista» indica la <b>relazione virtuale</b>.</p>
+<div class="ex">
+<p>Vista <code>CorsiAnno1 = σ Anno=1 (ManifestoInformatica)</code>: è definita su un'altra vista, che la <b>precede</b> nell'ordinamento. Non si potrebbe invece definire ManifestoInformatica usando CorsiAnno1, perché si creerebbe un ciclo.</p>
+<p>Se domani si aggiunge a Manifesto il corso (L-31, Algoritmi, 1), una vista <b>virtuale</b> lo mostra subito alla query successiva; una vista <b>materializzata</b> andrebbe aggiornata.</p>
+</div>
+
+<h2>8.3 Interrogazioni sulle viste</h2>
+<p>Una query su una vista si risolve <b>sostituendo alla vista la sua definizione</b> e componendo le due interrogazioni: la vista viene ricalcolata.</p>
+<div class="ex">
+<p>Relazioni di base R1(A,B,C), R2(D,E,F), R3(G,H). Vista definita con un theta-join:</p>
+<pre>R = σ A&gt;D (R1 ⋈ R2)</pre>
+<p>Interrogazione sulla vista (un equi-join):</p>
+<pre>σ B=G (R ⋈ R3)</pre>
+<p>Il DBMS sostituisce R con la sua definizione e calcola:</p>
+<pre>σ B=G ( σ A&gt;D (R1 ⋈ R2) ⋈ R3 )</pre>
+</div>
+
+<h2>8.4 Vantaggi delle viste</h2>
+<ul>
+<li><b>Sicurezza e semplicità</b>: ogni utente vede solo ciò che gli interessa e che è autorizzato a vedere.</li>
+<li><b>Strumento di programmazione</b>: semplificano la scrittura delle query, soprattutto quando ci sono molte sottoespressioni ripetute.</li>
+<li><b>Ristrutturazioni</b>: se si modificano o eliminano relazioni di base, si creano viste che riproducono le vecchie relazioni, così le applicazioni esistenti continuano a funzionare.</li>
+</ul>
+<div class="ex">
+<p><b>Programmazione:</b> se molte query usano «impiegati con il loro dipartimento», si definisce una volta</p>
+<pre>create view ImpiegatoDip as
+   select I.Cognome, I.Stipendio, D.Nome as Dipart, D.Città
+   from Impiegato I join Dipartimento D on I.Dipart = D.Nome</pre>
+<p>e poi si scrive semplicemente <code>select Cognome from ImpiegatoDip where Città = 'Milano'</code>.</p>
+<p><b>Ristrutturazione:</b> la tabella Impiegato viene divisa in Anagrafica(Matricola, Nome, Cognome) e Contratto(Matricola, Dipart, Stipendio). Si crea una vista <code>Impiegato</code> che fa il join delle due: il vecchio gestionale continua a leggere «Impiegato» senza modifiche.</p>
+</div>
+
+<h2>8.5 Aggiornamenti sulle viste</h2>
+<p>Modificare una vista significa modificare le <b>relazioni di base</b> (le uniche memorizzate) in modo che la vista, ricalcolata, rifletta la modifica. Ma non è possibile stabilire facilmente una semantica degli aggiornamenti: per esempio, inserendo una tupla in una vista che non contiene tutti gli attributi della relazione di base, non si sa che valori dare agli attributi mancanti; anche usando NULL, alcuni vincoli potrebbero essere violati. Per questo molti sistemi pongono <b>forti limitazioni</b> agli aggiornamenti sulle viste.</p>
+<div class="ex">
+<p>Si prova a inserire nella vista ManifestoInformatica la tupla (Sistemi operativi, 2). Nella relazione di base Manifesto quale valore va messo in <b>CorsoLaurea</b>? La vista non ha quella colonna. Se il DBMS mettesse NULL, la nuova riga non soddisferebbe più <code>CorsoLaurea = 'L-31'</code> e sparirebbe dalla vista appena inserita; e se CorsoLaurea fosse <code>not null</code>, l'inserimento violerebbe il vincolo.</p>
+</div>
+
+{{QUIZ:viste}}
+
+<div style="margin-top:12mm;border-top:1px solid #ccc;padding-top:4mm;font-size:9pt;color:#555">
+<b>Riferimenti</b> — Atzeni P., Ceri S., Fraternali P., Paraboschi S., Torlone R., <i>Basi di dati</i>, VI edizione, McGraw-Hill Education, 2023: cap. 1 (Introduzione), cap. 2 (Il modello relazionale), cap. 3 (Algebra relazionale), cap. 4 (SQL).
+</div>
+</body></html>

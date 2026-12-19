@@ -1,0 +1,64 @@
+
+<section class="part"><div class="num">7</div><h1>SQL: operazioni sui dati</h1><p>insert, update e delete modificano l'istanza della base di dati; la differenza con drop.</p></section>
+
+<p>I comandi che modificano il contenuto della base di dati fanno parte, con le interrogazioni, del <b>DML</b>. Gli esempi usano la tabella Persone(Nome, Età, Reddito) della parte 5; supponiamo che Paternità contenga anche la riga (Armando, Armando junior), e che né Armando né Armando junior siano in Persone.</p>
+
+<h2>7.1 Inserimento: insert</h2>
+<pre>insert into NomeTabella [ (ListaAttributi) ]
+   &lt; values (ListaValori) | SelectSQL &gt;</pre>
+<ul><li>Forma con <b>values</b>: inserisce una singola riga con valori forniti dall'utente.</li><li>Forma con <b>select</b>: inserisce un insieme di righe estratte dalla base di dati.</li></ul>
+<p>Agli attributi non specificati si assegna il <b>valore di default</b> o, se manca, <b>NULL</b>. Se così si viola un vincolo <code>not null</code>, l'inserimento è rifiutato.</p>
+<div class="ex">
+<pre>insert into Persone values ('Mario', 25, 52)</pre>
+<p>→ nuova riga (Mario, 25, 52): i valori seguono l'ordine degli attributi.</p>
+<pre>insert into Persone (Nome, Reddito) values ('Lino', 55)</pre>
+<p>→ nuova riga (Lino, <span class="n" style="color:#999">NULL</span>, 55): Età non ha default né vincoli.</p>
+<pre>insert into Persone (Nome)
+   select Padre from Paternità
+   where Padre not in (select Nome from Persone)</pre>
+<p>→ si inserisce (Armando, NULL, NULL): Armando è l'unico padre non presente in Persone.</p>
+</div>
+
+<h2>7.2 Modifica: update</h2>
+<pre>update NomeTabella
+set Attributo = &lt; Espressione | SelectSQL | null | default &gt;
+    {, Attributo = &lt; Espressione | SelectSQL | null | default &gt;}
+[ where Condizione ]</pre>
+<p>Senza where si modificano <b>tutte</b> le righe.</p>
+<div class="ex">
+<pre>update Persone set Reddito = Reddito * 1.1 where Reddito &lt; 55</pre>
+<p>Aumenta del 10% solo i redditi minori di 55: Mario passa da 52 a 57,2; Luisa (87) e Lino (55) non cambiano.</p>
+</div>
+<p>Attenzione al carattere <b>set oriented</b> di SQL: le operazioni agiscono su insiemi di righe, e più update in sequenza vedono gli effetti dei precedenti.</p>
+<div class="ex err">
+<p>Obiettivo: +10% a chi ha reddito &lt; 55, +5% a tutti gli altri. Si esegue dopo il comando precedente:</p>
+<pre>update Persone set Reddito = Reddito * 1.05 where Reddito &gt;= 55</pre>
+<p>Mario, che ora ha 57,2, riceve <b>anche</b> il 5%: 60,06. Ha avuto due aumenti.</p>
+</div>
+<div class="ex">
+<p>Soluzione: invertire l'ordine.</p>
+<pre>update Persone set Reddito = Reddito * 1.05 where Reddito &gt;= 55;
+update Persone set Reddito = Reddito * 1.1  where Reddito &lt; 55;</pre>
+<p>Luisa 87 → 91,35; Lino 55 → 57,75; Mario 52 → 57,2. Ognuno riceve un solo aumento.</p>
+</div>
+
+<h2>7.3 Cancellazione: delete</h2>
+<pre>delete from NomeTabella [ where Condizione ]</pre>
+<p>Senza where si cancellano <b>tutte</b> le righe. Se si cancellano righe riferite da un vincolo di integrità referenziale con politica <code>cascade</code>, si cancellano anche le righe collegate, con possibile reazione a catena.</p>
+<div class="ex">
+<pre>delete from Paternità
+where Figlio not in (select Nome from Persone)</pre>
+<p>→ viene eliminata (Armando, Armando junior): Armando junior è l'unico figlio che non compare tra i nomi di Persone.</p>
+</div>
+
+<h2>7.4 delete e drop a confronto</h2>
+<p><code>drop table NomeTabella [restrict | cascade]</code> rimuove la tabella. La differenza sostanziale: <b>drop</b> agisce sullo <b>schema</b>, <b>delete</b> sull'<b>istanza</b> (lo schema resta immutato).</p>
+<table><tr><th>Comando</th><th>Effetto</th></tr>
+<tr><td><code>delete from Persone</code></td><td>Elimina tutte le righe di Persone, e quelle delle tabelle collegate con politica cascade sulla cancellazione. La tabella resta, vuota.</td></tr>
+<tr><td><code>drop table Persone cascade</code></td><td>Come delete, ma elimina anche la tabella dallo schema, insieme alle viste e alle tabelle che la riferiscono nella loro definizione.</td></tr>
+<tr><td><code>drop table Persone restrict</code></td><td>Se Persone contiene righe, il comando fallisce (restrict è il default).</td></tr></table>
+<div class="ex">
+<p>Dopo <code>delete from Persone</code> si può subito eseguire <code>insert into Persone values ('Anna', 30, 40)</code>: la tabella esiste ancora. Dopo <code>drop table Persone cascade</code> lo stesso insert dà errore, perché la tabella non esiste più.</p>
+</div>
+
+{{QUIZ:sqldml}}

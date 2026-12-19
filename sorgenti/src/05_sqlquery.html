@@ -1,0 +1,175 @@
+
+<section class="part"><div class="num">5</div><h1>SQL: interrogazioni</h1><p>select-from-where, like, valori nulli, traduzione in algebra relazionale, duplicati e join esplicito.</p></section>
+
+<h2>5.1 Interrogazioni dichiarative e query optimizer</h2>
+<p>SQL comprende DDL e DML, ma la separazione non è rigida. Le interrogazioni SQL sono <b>dichiarative</b>: si specifica l'obiettivo, non i passi. È un componente del DBMS, il <b>query optimizer</b>, ad analizzare l'interrogazione e a tradurla in un'interrogazione equivalente nel linguaggio <b>procedurale interno</b>, nascosto all'utente e simile all'algebra relazionale.</p>
+<p>L'istruzione principale è <code>select</code>, formata da tre <b>clausole</b>:</p>
+<pre>select AttrEspr [[as] Alias] {, AttrEspr [[as] Alias]}
+from   Tabella [[as] Alias] {, Tabella [[as] Alias]}
+[where Condizione]</pre>
+<div class="key"><b>Significato:</b> tra le righe del <b>prodotto cartesiano</b> delle tabelle nel <code>from</code>, si prendono quelle che soddisfano il <code>where</code>; le colonne del risultato si ottengono valutando le espressioni del <code>select</code>.</div>
+
+<h3>Base di dati usata negli esempi</h3>
+<div class="tabs">
+<table><caption>Impiegato</caption><tr><th>Nome</th><th>Cognome</th><th>Dipart</th><th>Ufficio</th><th>Stipendio</th><th>Città</th></tr>
+<tr><td>Mario</td><td>Rossi</td><td>Amministrazione</td><td>10</td><td>45</td><td>Milano</td></tr>
+<tr><td>Carlo</td><td>Bianchi</td><td>Produzione</td><td>20</td><td>36</td><td>Torino</td></tr>
+<tr><td>Giuseppe</td><td>Verdi</td><td>Amministrazione</td><td>20</td><td>40</td><td>Roma</td></tr>
+<tr><td>Franco</td><td>Neri</td><td>Distribuzione</td><td>16</td><td>45</td><td>Napoli</td></tr>
+<tr><td>Carlo</td><td>Rossi</td><td>Direzione</td><td>14</td><td>80</td><td>Milano</td></tr>
+<tr><td>Antonio</td><td>Gialli</td><td>Direzione</td><td>7</td><td>73</td><td>Genova</td></tr></table>
+<table><caption>Dipartimento</caption><tr><th>Nome</th><th>Città</th></tr><tr><td>Amministrazione</td><td>Milano</td></tr><tr><td>Produzione</td><td>Torino</td></tr><tr><td>Distribuzione</td><td>Roma</td></tr><tr><td>Direzione</td><td>Milano</td></tr></table>
+</div>
+
+<div class="ex">
+<p>Stipendio degli impiegati di cognome Gialli:</p>
+<pre>select Stipendio as Salario
+from   Impiegato
+where  Cognome = 'Gialli'</pre>
+<p><b>from</b>: le righe di Impiegato → <b>where</b>: solo quelle con Cognome = 'Gialli' → <b>select</b>: la colonna Stipendio, rinominata Salario. Risultato: una colonna <b>Salario</b> con il valore <b>73</b>.</p>
+</div>
+
+<h2>5.2 La clausola select</h2>
+<p>Specifica lo schema del risultato. Può contenere:</p>
+<ul><li>una lista di attributi, eventualmente con <b>alias</b> (<code>as</code>);</li><li>l'asterisco <code>*</code> per avere tutti gli attributi delle tabelle del from;</li><li><b>espressioni</b> sui valori degli attributi.</li></ul>
+<div class="ex">
+<pre>select *  from Impiegato  where Cognome = 'Gialli'</pre>
+<p>→ (Antonio, Gialli, Direzione, 7, 73, Genova): tutte le colonne.</p>
+<pre>select Stipendio/12 as StipMese  from Impiegato  where Cognome = 'Neri'</pre>
+<p>→ StipMese = <b>3,75</b> (45 / 12): lo stipendio mensile è calcolato direttamente nella select.</p>
+</div>
+
+<h2>5.3 La clausola from e il join nel where</h2>
+<p>Il <code>from</code> elenca le tabelle da usare; le condizioni del where si applicano al loro <b>prodotto cartesiano</b>. Per correlare le tabelle si scrive nel where la <b>condizione di join</b>. Quando due tabelle hanno attributi con lo stesso nome si usa l'<b>operatore punto</b> (<code>Tabella.Attributo</code>).</p>
+<div class="ex">
+<p>Impiegato (6 righe) e Dipartimento (4 righe): <code>from Impiegato, Dipartimento</code> senza condizioni produce 6 × 4 = <b>24 righe</b>, quasi tutte senza senso. Con la condizione di join:</p>
+<pre>select Impiegato.Cognome, Dipartimento.Città
+from   Impiegato, Dipartimento
+where  Impiegato.Dipart = Dipartimento.Nome</pre>
+<table><tr><th>Cognome</th><th>Città</th></tr><tr><td>Rossi</td><td>Milano</td></tr><tr><td>Bianchi</td><td>Torino</td></tr><tr><td>Verdi</td><td>Milano</td></tr><tr><td>Neri</td><td>Roma</td></tr><tr><td>Rossi</td><td>Milano</td></tr><tr><td>Gialli</td><td>Milano</td></tr></table>
+<p>Città è quella del dipartimento, non quella in cui abita l'impiegato: per questo si scrive <code>Dipartimento.Città</code>. Senza il punto, «Nome» sarebbe ambiguo (esiste in entrambe le tabelle).</p>
+</div>
+
+<h2>5.4 La clausola where</h2>
+<p>Contiene un'espressione booleana fatta di predicati semplici combinati con <code>and</code>, <code>or</code>, <code>not</code>. Una riga entra nel risultato solo se l'espressione è vera. Operatori di confronto: <code>=</code>, <code>&lt;&gt;</code> (diverso), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</p>
+<div class="ex">
+<p>Cognomi degli impiegati di nome Carlo che lavorano in Direzione o in Produzione:</p>
+<pre>select Cognome
+from   Impiegato
+where  Nome = 'Carlo' and
+       (Dipart = 'Direzione' or Dipart = 'Produzione')</pre>
+<p>(Dipart = Direzione o Produzione) è vera per Bianchi, Rossi Carlo, Gialli; Nome = 'Carlo' è vera per Bianchi e Rossi Carlo. In AND: <b>Bianchi, Rossi</b>.</p>
+<p>Le parentesi sono essenziali, perché AND ha precedenza su OR: senza, la condizione diventerebbe <code>(Nome='Carlo' and Dipart='Direzione') or Dipart='Produzione'</code> e includerebbe chiunque lavori in Produzione, anche se non si chiama Carlo.</p>
+</div>
+
+<h2>5.5 L'operatore like</h2>
+<p>Confronta stringhe usando due caratteri speciali:</p>
+<ul><li><code>_</code> (trattino basso): <b>un</b> carattere arbitrario;</li><li><code>%</code>: un numero arbitrario (anche zero) di caratteri arbitrari.</li></ul>
+<div class="ex">
+<p><code>like 'om%n_'</code> → stringhe che iniziano con «om» e hanno «n» come penultimo carattere: «ombrina» sì, «omen» no.</p>
+<pre>select Nome, Cognome  from Impiegato  where Cognome like '_e%i'</pre>
+<p>→ cognomi con «e» come secondo carattere e che finiscono con «i»: <b>Giuseppe Verdi</b>, <b>Franco Neri</b>.</p>
+<pre>select Nome, Cognome  from Impiegato  where Cognome like 'R%'</pre>
+<p>→ cognomi che iniziano con R: Mario Rossi, Carlo Rossi.</p>
+</div>
+
+<h2>5.6 La gestione dei valori nulli</h2>
+<p>Un NULL può significare: attributo <b>non applicabile</b>, valore applicabile ma <b>sconosciuto</b>, oppure <b>non si sa</b> quale dei due. Questo crea ambiguità nelle interrogazioni.</p>
+<ul><li><b>SQL-89</b> usa una logica a <b>due valori</b>: un confronto con NULL è falso.</li>
+<li><b>SQL-2</b> usa una logica a <b>tre valori</b>: un confronto con NULL vale <b>unknown</b>, e la riga non entra nel risultato.</li></ul>
+<p>Per controllare esplicitamente il comportamento si usa il predicato <code>is [not] null</code> (mai <code>= null</code>).</p>
+<div class="ex">
+<p>Impiegato2 è uguale a Impiegato, ma lo stipendio di Antonio Gialli è <b>NULL</b>.</p>
+<pre>select Nome, Cognome, Stipendio  from Impiegato2  where Stipendio &gt; 40</pre>
+<p>→ Mario Rossi 45, Franco Neri 45, Carlo Rossi 80. Gialli è escluso (NULL &gt; 40 è unknown); Verdi è escluso perché 40 non è &gt; 40.</p>
+<pre>... where (Stipendio &gt; 40) and (Stipendio is not null)   -- esclude esplicitamente i nulli
+... where (Stipendio &gt; 40) or  (Stipendio is null)       -- include anche Gialli</pre>
+</div>
+
+<h2>5.7 Da SQL all'algebra relazionale</h2>
+<p>Ogni interrogazione SQL semplice ha un'equivalente in algebra relazionale:</p>
+<ul><li>la clausola <b>select</b> → <b>proiezione</b> π;</li><li>la clausola <b>where</b> → <b>selezione</b> σ;</li><li>la clausola <b>from</b> → <b>join</b> delle tabelle (con le opportune ridenominazioni gli attributi sono disgiunti, quindi il join naturale diventa un prodotto cartesiano).</li></ul>
+<div class="key"><b>Formula generale</b><br><code>select T1.A11, …, Th.Ahm  from Tabella1 T1, …, Tabellan Tn  where Condizione</code><br>≡ <code>π T1.A11, …, Th.Ahm ( σ Condizione ( Tabella1 ⋈ … ⋈ Tabellan ) )</code></div>
+<div class="tabs">
+<table><caption>Persone</caption><tr><th>Nome</th><th>Età</th><th>Reddito</th></tr>
+<tr><td>Andrea</td><td>27</td><td>21</td></tr><tr><td>Aldo</td><td>25</td><td>15</td></tr><tr><td>Maria</td><td>55</td><td>42</td></tr><tr><td>Anna</td><td>50</td><td>35</td></tr><tr><td>Filippo</td><td>26</td><td>30</td></tr><tr><td>Luigi</td><td>50</td><td>40</td></tr><tr><td>Franco</td><td>60</td><td>20</td></tr><tr><td>Olga</td><td>30</td><td>41</td></tr><tr><td>Sergio</td><td>85</td><td>35</td></tr><tr><td>Luisa</td><td>75</td><td>87</td></tr></table>
+<table><caption>Paternità</caption><tr><th>Padre</th><th>Figlio</th></tr><tr><td>Sergio</td><td>Franco</td></tr><tr><td>Luigi</td><td>Olga</td></tr><tr><td>Luigi</td><td>Filippo</td></tr><tr><td>Franco</td><td>Andrea</td></tr><tr><td>Franco</td><td>Aldo</td></tr></table>
+<table><caption>Maternità</caption><tr><th>Madre</th><th>Figlio</th></tr><tr><td>Luisa</td><td>Maria</td></tr><tr><td>Luisa</td><td>Luigi</td></tr><tr><td>Anna</td><td>Olga</td></tr><tr><td>Anna</td><td>Filippo</td></tr><tr><td>Maria</td><td>Andrea</td></tr><tr><td>Maria</td><td>Aldo</td></tr></table>
+</div>
+<div class="ex">
+<table><tr><th>SQL</th><th>Algebra relazionale</th><th>Risultato</th></tr>
+<tr><td><code>select Nome from Persone where Età&lt;30</code></td><td><code>π Nome (σ Età&lt;30 (Persone))</code><br>selezione + proiezione</td><td>Andrea, Aldo, Filippo</td></tr>
+<tr><td><code>select * from Persone where Età&lt;30</code></td><td><code>σ Età&lt;30 (Persone)</code><br>solo selezione</td><td>le 3 righe complete</td></tr>
+<tr><td><code>select Nome, Reddito from Persone</code></td><td><code>π Nome, Reddito (Persone)</code><br>solo proiezione</td><td>tutte le 10 persone, 2 colonne</td></tr>
+<tr><td><code>select Nome, Reddito from Persone where Età&gt;30 and Età&lt;60</code></td><td><code>π Nome, Reddito (σ Età&gt;30 ∧ Età&lt;60 (Persone))</code></td><td>(Maria, 42), (Anna, 35), (Luigi, 40)</td></tr></table>
+</div>
+<div class="ex">
+<p>Padri delle persone che hanno più di 40 anni:</p>
+<pre>select D.Padre
+from   Persone P, Paternità D
+where  P.Nome = D.Figlio and P.Età &gt; 40</pre>
+<p>Applicando la formula: <code>π D.Padre (σ P.Età&gt;40 (σ P.Nome=D.Figlio (P ⋈ D)))</code>.</p>
+<p>Una selezione con uguaglianza su un prodotto cartesiano è un <b>equi-join</b>, quindi: <code>π D.Padre (σ P.Età&gt;40 (P ⋈<sub>P.Nome=D.Figlio</sub> D))</code>.</p>
+<p>Risultato: <b>Sergio</b> (padre di Franco, 60 anni). Gli altri figli in Paternità hanno 40 anni o meno.</p>
+</div>
+
+<h2>5.8 Duplicati: distinct e all</h2>
+<p>In algebra relazionale una relazione è un insieme: niente duplicati. In SQL una tabella <b>può contenere righe uguali</b>. Eliminare i duplicati dopo ogni proiezione sarebbe costoso e spesso inutile (se il risultato contiene una chiave per ogni tabella del from, duplicati non ce ne sono). Perciò è chi scrive la query a chiederlo:</p>
+<ul><li><code>select distinct</code>: elimina i duplicati;</li><li><code>select all</code>: li mantiene (è il comportamento di default, quindi si può omettere).</li></ul>
+<div class="ex">
+<div class="tabs">
+<div><pre>select Età from Persone</pre><p>→ 27, 25, 55, <b>50</b>, 26, <b>50</b>, 60, 30, 85, 75<br>(Anna e Luigi hanno entrambi 50 anni: il valore compare due volte)</p></div>
+<div><pre>select distinct Età from Persone</pre><p>→ 27, 25, 55, 50, 26, 60, 30, 85, 75<br>(50 una sola volta)</p></div>
+</div>
+</div>
+
+<h2>5.9 Join esplicito</h2>
+<p>SQL-2 ha introdotto una sintassi che separa le <b>condizioni di join</b> (nel from) dalle <b>condizioni di selezione</b> (nel where). Non tutti i sistemi la supportano pienamente.</p>
+<pre>select AttrEspr [[as] Alias] {, AttrEspr [[as] Alias]}
+from   Tabella [[as] Alias]
+       {[TipoJoin] join Tabella [[as] Alias] on CondDiJoin}
+[where AltraCondizione]</pre>
+<p>TipoJoin: <code>[inner] join</code> (interno, default) oppure <code>left [outer] join</code>, <code>right [outer] join</code>, <code>full [outer] join</code> (esterni; <code>outer</code> è opzionale).</p>
+
+<h3>Join interno</h3>
+<p>Include solo le righe che hanno corrispondenza in entrambe le tabelle. Equivale al <b>theta-join</b> dell'algebra.</p>
+<div class="ex">
+<p>Padre e madre di ogni persona. Con il join nel where:</p>
+<pre>select F.Nome as Figlio, P.Padre, M.Madre
+from   Persone F, Paternità P, Maternità M
+where  P.Figlio = F.Nome and M.Figlio = F.Nome</pre>
+<p>La tabella Persone non serve, il figlio è già in Paternità e Maternità:</p>
+<pre>select P.Figlio, P.Padre, M.Madre
+from   Paternità P, Maternità M
+where  P.Figlio = M.Figlio</pre>
+<p>Con il join esplicito la condizione passa nel from:</p>
+<pre>select P.Figlio, P.Padre, M.Madre
+from   Paternità P join Maternità M on P.Figlio = M.Figlio</pre>
+<table><tr><th>Figlio</th><th>Padre</th><th>Madre</th></tr><tr><td>Olga</td><td>Luigi</td><td>Anna</td></tr><tr><td>Filippo</td><td>Luigi</td><td>Anna</td></tr><tr><td>Andrea</td><td>Franco</td><td>Maria</td></tr><tr><td>Aldo</td><td>Franco</td><td>Maria</td></tr></table>
+<p>Restano fuori Sergio (padre di Franco, di cui non si conosce la madre) e Luisa (madre di Maria e Luigi, di cui non si conosce il padre).</p>
+</div>
+
+<h3>Join esterno</h3>
+<p>Mantiene le righe escluse dal join interno, completandole con NULL:</p>
+<ul><li><b>left join</b>: join interno + righe della tabella di <b>sinistra</b> senza corrispondenza;</li><li><b>right join</b>: join interno + righe della tabella di <b>destra</b> senza corrispondenza;</li><li><b>full join</b>: join interno + righe escluse di <b>entrambe</b>.</li></ul>
+<div class="ex">
+<div class="tabs">
+<div><pre>select P.Padre, M.Madre
+from Paternità P left join Maternità M
+     on P.Figlio = M.Figlio</pre>
+<table><tr><th>Padre</th><th>Madre</th></tr><tr><td>Sergio</td><td class="n">NULL</td></tr><tr><td>Luigi</td><td>Anna</td></tr><tr><td>Luigi</td><td>Anna</td></tr><tr><td>Franco</td><td>Maria</td></tr><tr><td>Franco</td><td>Maria</td></tr></table>
+<p>Anche il caso in cui è noto solo il padre.</p></div>
+<div><pre>select P.Padre, M.Madre
+from Paternità P right join Maternità M
+     on P.Figlio = M.Figlio</pre>
+<table><tr><th>Padre</th><th>Madre</th></tr><tr><td class="n">NULL</td><td>Luisa</td></tr><tr><td class="n">NULL</td><td>Luisa</td></tr><tr><td>Luigi</td><td>Anna</td></tr><tr><td>Luigi</td><td>Anna</td></tr><tr><td>Franco</td><td>Maria</td></tr><tr><td>Franco</td><td>Maria</td></tr></table>
+<p>Anche il caso in cui è nota solo la madre.</p></div>
+</div>
+<pre>select distinct P.Padre, M.Madre
+from Paternità P full join Maternità M on P.Figlio = M.Figlio</pre>
+<table><tr><th>Padre</th><th>Madre</th></tr><tr><td>Sergio</td><td class="n">NULL</td></tr><tr><td class="n">NULL</td><td>Luisa</td></tr><tr><td>Luigi</td><td>Anna</td></tr><tr><td>Franco</td><td>Maria</td></tr></table>
+<p>Il full join tiene sia Sergio sia Luisa; <code>distinct</code> elimina le coppie ripetute (senza distinct il risultato avrebbe 7 righe).</p>
+</div>
+<div class="key"><b>In sintesi:</b> condizioni di join nel from, condizioni di selezione nel where. <code>[inner] join</code> per le sole righe con corrispondenza; <code>left / right / full [outer] join</code> per rilassare la condizione su sinistra, destra o entrambe, con NULL dove manca il dato. In SQL i duplicati restano, a meno di <code>distinct</code>.</div>
+
+{{QUIZ:sqlquery}}
