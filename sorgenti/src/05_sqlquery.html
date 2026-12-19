@@ -50,6 +50,14 @@ where  Impiegato.Dipart = Dipartimento.Nome</pre>
 <p>Città è quella del dipartimento, non quella in cui abita l'impiegato: per questo si scrive <code>Dipartimento.Città</code>. Senza il punto, «Nome» sarebbe ambiguo (esiste in entrambe le tabelle).</p>
 </div>
 
+<p>Nel from si può dare a ogni tabella un <b>alias</b>, cioè un nome breve: <code>from Impiegato I, Dipartimento D</code>. Da quel momento si scrive <code>I.Cognome</code> invece di <code>Impiegato.Cognome</code>. Gli alias saranno ripresi nella parte 6, dove servono anche a usare due volte la stessa tabella.</p>
+<div class="ex">
+<pre>select I.Cognome, D.Città
+from Impiegato I, Dipartimento D
+where I.Dipart = D.Nome</pre>
+<p>Stessa query di prima, stesso risultato, scritta più brevemente.</p>
+</div>
+
 <h2>5.4 La clausola where</h2>
 <p>Contiene un'espressione booleana fatta di predicati semplici combinati con <code>and</code>, <code>or</code>, <code>not</code>. Una riga entra nel risultato solo se l'espressione è vera. Operatori di confronto: <code>=</code>, <code>&lt;&gt;</code> (diverso), <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</p>
 <div class="ex">
@@ -85,6 +93,13 @@ where  Nome = 'Carlo' and
 <pre>... where (Stipendio &gt; 40) and (Stipendio is not null)   -- esclude esplicitamente i nulli
 ... where (Stipendio &gt; 40) or  (Stipendio is null)       -- include anche Gialli</pre>
 </div>
+
+<div class="key"><b>Logica a tre valori</b> (vero, falso, unknown): come si combinano i confronti quando uno è unknown.
+<table style="margin-top:2mm;color:#14181b"><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th></tr>
+<tr><td>vero</td><td>unknown</td><td>unknown</td><td>vero</td></tr>
+<tr><td>falso</td><td>unknown</td><td>falso</td><td>unknown</td></tr>
+<tr><td>unknown</td><td>unknown</td><td>unknown</td><td>unknown</td></tr></table>
+<code>not unknown</code> = unknown. Una riga entra nel risultato solo se il where vale <b>vero</b>: unknown si comporta come falso. Per esempio, per Gialli <code>Stipendio &gt; 40 or Città = 'Genova'</code> vale unknown or vero = vero, quindi Gialli entra.</div>
 
 <h2>5.7 Da SQL all'algebra relazionale</h2>
 <p>Ogni interrogazione SQL semplice ha un'equivalente in algebra relazionale:</p>
@@ -171,5 +186,7 @@ from Paternità P full join Maternità M on P.Figlio = M.Figlio</pre>
 <p>Il full join tiene sia Sergio sia Luisa; <code>distinct</code> elimina le coppie ripetute (senza distinct il risultato avrebbe 7 righe).</p>
 </div>
 <div class="key"><b>In sintesi:</b> condizioni di join nel from, condizioni di selezione nel where. <code>[inner] join</code> per le sole righe con corrispondenza; <code>left / right / full [outer] join</code> per rilassare la condizione su sinistra, destra o entrambe, con NULL dove manca il dato. In SQL i duplicati restano, a meno di <code>distinct</code>.</div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>SQL è dichiarativo: il <b>query optimizer</b> traduce la query in un piano procedurale.</li><li>select-from-where: il <b>from</b> fa il prodotto cartesiano, il <b>where</b> filtra le righe (e contiene le condizioni di join), il <b>select</b> sceglie le colonne.</li><li><code>like</code>: <code>_</code> = un carattere, <code>%</code> = zero o più caratteri.</li><li>Con NULL i confronti valgono <b>unknown</b>; per i nulli si usa <code>is [not] null</code>, mai <code>= null</code>.</li><li>select → π, where → σ, from → join (prodotto cartesiano).</li><li>SQL conserva i duplicati: per eliminarli <code>select distinct</code>.</li><li>Join esplicito: condizioni di join nel from con <code>[inner] join … on</code>; <code>left</code>, <code>right</code>, <code>full</code> join conservano le righe senza corrispondenza con NULL.</li></ul></div>
 
 {{QUIZ:sqlquery}}

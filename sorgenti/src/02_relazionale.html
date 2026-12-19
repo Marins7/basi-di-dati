@@ -89,6 +89,7 @@
 
 <h2>2.7 Chiavi</h2>
 <p>Una <b>chiave</b> è un insieme di attributi che identifica le ennuple di una relazione.</p>
+<p>Notazione: se t è una tupla e A un attributo, <b>t[A]</b> indica il valore di t su A; se K è un insieme di attributi, t[K] è la sottotupla dei valori di t su quegli attributi. Per esempio, se t = (27655, Rossi, Mario), allora t[Cognome] = Rossi e t[Cognome, Nome] = (Rossi, Mario).</p>
 <ul>
 <li>K è una <b>superchiave</b> di r se r non contiene due ennuple distinte t1, t2 con t1[K] = t2[K].</li>
 <li>K è una <b>chiave</b> se è una <b>superchiave minimale</b>: non contiene un'altra superchiave.</li>
@@ -169,5 +170,7 @@
 <li><b>Cascata</b>: viene eliminato anche l'impiegato Neri.</li>
 <li><b>Valori nulli</b>: Neri resta, ma il suo Progetto diventa NULL.</li></ul>
 </div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>Il modello relazionale è <b>basato su valori</b>: i collegamenti tra tabelle sono valori uguali, non puntatori.</li><li>Relazione matematica = sottoinsieme di D1 × … × Dn: tuple distinte, non ordinate; con gli <b>attributi</b> la notazione diventa non posizionale.</li><li>Una tabella è una relazione solo se righe distinte, intestazioni distinte e colonne omogenee.</li><li><b>NULL</b> indica l'assenza di un valore e non appartiene al dominio.</li><li>Vincoli: di dominio, di ennupla (intrarelazionali), integrità referenziale (interrelazionale).</li><li><b>Superchiave</b>: identifica le tuple; <b>chiave</b>: superchiave minimale; <b>chiave primaria</b>: chiave senza NULL.</li><li>Violazione di un vincolo referenziale: rifiuto (default), cancellazione a cascata o valori nulli.</li></ul></div>
 
 {{QUIZ:relazionale}}

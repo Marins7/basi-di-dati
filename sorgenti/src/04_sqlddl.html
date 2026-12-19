@@ -51,6 +51,7 @@ Durata         interval day to second</pre>
    {, NomeAttributo Dominio [ValoreDiDefault] [Vincoli] }
    AltriVincoli
 )</pre>
+<p><b>ValoreDiDefault</b> si scrive <code>default valore</code> e indica il valore che l'attributo assume quando un inserimento non lo specifica (in mancanza di default si usa NULL). <b>Vincoli</b> sono i vincoli sul singolo attributo (not null, unique, primary key, check, references) che vedremo più avanti; <b>AltriVincoli</b> sono quelli su più attributi, scritti in fondo.</p>
 <div class="ex">
 <pre>create schema ilMioSchema;
 
@@ -60,6 +61,12 @@ create table Dipartimento (
    Citta   varchar(60)
 )</pre>
 <p>Si ottiene la tabella vuota Dipartimento(<u>CodDip</u>, Nome, Citta).</p>
+<pre>create table Impiegato (
+   Matricola char(6) primary key,
+   Nome      varchar(20) not null,
+   Stipendio numeric(9) default 0      -- se non indicato, vale 0
+)</pre>
+<p>Inserendo un impiegato senza specificare lo Stipendio, il suo valore sarà 0 invece di NULL.</p>
 </div>
 <p><code>primary key</code> può comparire <b>una sola volta per tabella</b>. Con chiave su un solo attributo si può scrivere accanto all'attributo o in fondo (con o senza nome di vincolo via <code>constraint</code>); con chiave su <b>più attributi</b> va scritta in fondo.</p>
 <div class="ex">
@@ -186,5 +193,7 @@ alter table NomeTabella &lt; alter column NomeAttributo &lt;set default ValDef |
 <p><code>drop table Auto restrict</code> → <b>rifiutato</b>, non succede nulla.</p>
 <p><code>drop table Auto cascade</code> → Auto viene eliminata e l'eliminazione si propaga anche a Infrazioni, che dipendeva da Auto tramite il vincolo.</p>
 </div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>SQL comprende <b>DDL</b> (schema) e <b>DML</b> (dati e interrogazioni); TABLE = relazione, ROW = tupla, COLUMN = attributo.</li><li>Domini elementari: caratteri, numerici esatti e approssimati, date e intervalli; <code>create domain</code> crea domini riusabili.</li><li><code>create table</code> crea una tabella <b>vuota</b> con attributi, domini, default e vincoli.</li><li><code>primary key</code> una sola volta per tabella (implica not null); <code>unique</code> per le altre chiavi; <code>check</code> per condizioni generiche.</li><li><code>references</code> / <code>foreign key</code> per l'integrità referenziale; politiche <code>cascade</code>, <code>set null</code>, <code>set default</code>, <code>no action</code>.</li><li><code>alter</code> modifica lo schema; <code>drop … restrict</code> (default) rifiuta se ci sono dipendenze, <code>cascade</code> le elimina a catena.</li></ul></div>
 
 {{QUIZ:sqlddl}}

@@ -27,7 +27,7 @@ set Attributo = &lt; Espressione | SelectSQL | null | default &gt;
 <p>Senza where si modificano <b>tutte</b> le righe.</p>
 <div class="ex">
 <pre>update Persone set Reddito = Reddito * 1.1 where Reddito &lt; 55</pre>
-<p>Aumenta del 10% solo i redditi minori di 55: Mario passa da 52 a 57,2; Luisa (87) e Lino (55) non cambiano.</p>
+<p>Aumenta del 10% solo i redditi minori di 55: per esempio Mario passa da 52 a 57,2 (lo stesso vale per tutte le altre persone con reddito sotto 55); Luisa (87) e Lino (55) non cambiano.</p>
 </div>
 <p>Attenzione al carattere <b>set oriented</b> di SQL: le operazioni agiscono su insiemi di righe, e più update in sequenza vedono gli effetti dei precedenti.</p>
 <div class="ex err">
@@ -60,5 +60,7 @@ where Figlio not in (select Nome from Persone)</pre>
 <div class="ex">
 <p>Dopo <code>delete from Persone</code> si può subito eseguire <code>insert into Persone values ('Anna', 30, 40)</code>: la tabella esiste ancora. Dopo <code>drop table Persone cascade</code> lo stesso insert dà errore, perché la tabella non esiste più.</p>
 </div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li><code>insert</code> aggiunge una riga (<code>values</code>) o le righe prodotte da una select; gli attributi omessi prendono il default o NULL.</li><li><code>update … set … [where]</code> modifica le righe che soddisfano la condizione; senza where le modifica tutte.</li><li>SQL è <b>set oriented</b>: più update in sequenza vedono gli effetti dei precedenti, quindi l'ordine conta.</li><li><code>delete from … [where]</code> cancella righe; senza where svuota la tabella; le politiche cascade si propagano.</li><li><code>delete</code> agisce sull'<b>istanza</b> (la tabella resta), <code>drop</code> sullo <b>schema</b> (la tabella sparisce).</li></ul></div>
 
 {{QUIZ:sqldml}}

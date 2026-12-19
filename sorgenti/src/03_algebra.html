@@ -58,6 +58,7 @@
 <h2>3.4 Selezione</h2>
 <p>La <b>selezione</b> σ è un operatore monadico che produce un risultato con <b>lo stesso schema</b> dell'operando, contenente solo le ennuple che soddisfano una condizione booleana (come quelle dei vincoli di ennupla).</p>
 <p>Sintassi: <code>σ Condizione (Operando)</code></p>
+<p>La condizione è formata da confronti tra attributi o tra un attributo e una costante, con gli operatori <code>=</code>, <code>≠</code>, <code>&lt;</code>, <code>&gt;</code>, <code>≤</code>, <code>≥</code>, combinati con i connettivi <b>∧</b> (and), <b>∨</b> (or) e <b>¬</b> (not). La condizione si valuta su <b>una tupla alla volta</b>.</p>
 <div class="ex">
 <table><caption>Impiegati</caption><tr><th>Matricola</th><th>Cognome</th><th>Filiale</th><th>Stipendio</th></tr>
 <tr><td>7309</td><td>Rossi</td><td>Roma</td><td>55</td></tr><tr><td>5998</td><td>Neri</td><td>Milano</td><td>64</td></tr><tr><td>9553</td><td>Bruni</td><td>Milano</td><td>44</td></tr><tr><td>5698</td><td>Neri</td><td>Napoli</td><td>64</td></tr></table>
@@ -152,9 +153,30 @@
 <table><caption>Impiegati</caption><tr><th>Impiegato</th><th>Reparto</th></tr><tr><td>Rossi</td><td>A</td></tr><tr><td>Neri</td><td>B</td></tr><tr><td>Bianchi</td><td>B</td></tr></table>
 <table><caption>Reparti</caption><tr><th>Codice</th><th>Capo</th></tr><tr><td>A</td><td>Mori</td></tr><tr><td>B</td><td>Bruni</td></tr></table>
 </div>
-<p><b>Prodotto cartesiano</b> Impiegati ⋈ Reparti: 3 × 2 = <b>6 tuple</b>, tra cui (Rossi, A, B, Bruni), che non ha senso.</p>
+<p><b>Prodotto cartesiano</b> Impiegati ⋈ Reparti (nessun attributo in comune): 3 × 2 = <b>6 tuple</b>. Ogni impiegato è accostato a ogni reparto:</p>
+<table><tr><th>Impiegato</th><th>Reparto</th><th>Codice</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td>A</td><td>Mori</td></tr><tr><td>Rossi</td><td>A</td><td style="color:#b3261e">B</td><td style="color:#b3261e">Bruni</td></tr><tr><td>Neri</td><td>B</td><td style="color:#b3261e">A</td><td style="color:#b3261e">Mori</td></tr><tr><td>Neri</td><td>B</td><td>B</td><td>Bruni</td></tr><tr><td>Bianchi</td><td>B</td><td style="color:#b3261e">A</td><td style="color:#b3261e">Mori</td></tr><tr><td>Bianchi</td><td>B</td><td>B</td><td>Bruni</td></tr></table>
+<p>Le tuple in rosso non hanno senso: (Rossi, A, B, Bruni) associa Rossi a un reparto in cui non lavora.</p>
 <p><b>Equi-join</b> Impiegati ⋈<sub>Reparto=Codice</sub> Reparti tiene solo le tuple sensate:</p>
 <table><tr><th>Impiegato</th><th>Reparto</th><th>Codice</th><th>Capo</th></tr><tr><td>Rossi</td><td>A</td><td>A</td><td>Mori</td></tr><tr><td>Neri</td><td>B</td><td>B</td><td>Bruni</td></tr><tr><td>Bianchi</td><td>B</td><td>B</td><td>Bruni</td></tr></table>
 </div>
+
+<h2>3.10 Riepilogo degli operatori</h2>
+<p>Per costruire un'interrogazione in algebra conviene chiedersi, nell'ordine: da quali relazioni prendo i dati (join), quali righe mi servono (selezione), quali colonne voglio (proiezione).</p>
+<table><tr><th>Operatore</th><th>Simbolo</th><th>Operandi</th><th>Schema del risultato</th><th>Cosa fa</th></tr>
+<tr><td>Unione, intersezione, differenza</td><td>∪ ∩ −</td><td>2, stessi attributi</td><td>lo stesso degli operandi</td><td>operazioni insiemistiche sulle tuple</td></tr>
+<tr><td>Ridenominazione</td><td>ρ</td><td>1</td><td>stessi dati, attributi rinominati</td><td>rende compatibili gli schemi</td></tr>
+<tr><td>Selezione</td><td>σ</td><td>1</td><td>lo stesso dell'operando</td><td>tiene le righe che soddisfano la condizione</td></tr>
+<tr><td>Proiezione</td><td>π</td><td>1</td><td>solo gli attributi elencati</td><td>tiene alcune colonne, elimina i duplicati</td></tr>
+<tr><td>Join naturale</td><td>⋈</td><td>2</td><td>unione degli attributi</td><td>combina tuple con valori uguali sugli attributi comuni</td></tr>
+<tr><td>Join esterno</td><td>⋈left ⋈right ⋈full</td><td>2</td><td>unione degli attributi</td><td>come il join, ma conserva le tuple dangling con NULL</td></tr>
+<tr><td>Semijoin</td><td>⋉</td><td>2</td><td>gli attributi del primo</td><td>tuple del primo che hanno corrispondenza nel secondo</td></tr>
+<tr><td>Theta-join, equi-join</td><td>⋈F</td><td>2, attributi disgiunti</td><td>unione degli attributi</td><td>prodotto cartesiano seguito da σF</td></tr></table>
+<div class="ex">
+<p>«Cognomi dei capi degli impiegati che guadagnano più di 50», con Impiegati(Matricola, Cognome, Filiale, Stipendio, Reparto) e Reparti(Codice, Capo):</p>
+<p><code>π Capo (σ Stipendio&gt;50 (Impiegati) ⋈<sub>Reparto=Codice</sub> Reparti)</code></p>
+<p>Si legge dall'interno: prima si selezionano gli impiegati con stipendio &gt; 50, poi li si collega al loro reparto con un equi-join, infine si tiene solo la colonna Capo.</p>
+</div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>Algebra relazionale: linguaggio <b>procedurale</b>; gli operatori prendono relazioni e restituiscono relazioni, quindi si compongono.</li><li>Gli operatori insiemistici richiedono gli <b>stessi attributi</b>; se servono, si ridenomina con ρ.</li><li>σ taglia <b>righe</b> (decomposizione orizzontale), π taglia <b>colonne</b> (verticale) ed elimina i duplicati.</li><li>Il join naturale combina tuple con valori uguali sugli attributi omonimi; le tuple senza corrispondenza sono <b>dangling</b>.</li><li>Il join esterno conserva le dangling con NULL; il semijoin restituisce solo le tuple del primo operando che partecipano.</li><li>Theta-join = prodotto cartesiano + selezione; con sole uguaglianze è un equi-join, quello usato dai DBMS.</li></ul></div>
 
 {{QUIZ:algebra}}

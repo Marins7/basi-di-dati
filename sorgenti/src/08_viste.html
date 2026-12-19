@@ -6,6 +6,9 @@
 <p>Nei sistemi moderni il livello esterno non è esplicito: si realizza con le <b>relazioni derivate</b>.</p>
 <ul><li><b>Relazioni di base</b>: hanno un contenuto autonomo.</li><li><b>Viste</b> (<i>views</i>) o <b>relazioni derivate</b>: il loro contenuto è funzione del contenuto di altre relazioni ed è definito per mezzo di <b>interrogazioni</b>.</li></ul>
 <p>Grazie alle viste le applicazioni diventano indipendenti dallo schema logico, e si possono disciplinare gli accessi: con le <b>autorizzazioni</b> si dà a gruppi di utenti accesso a un insieme di viste, che costituisce il loro livello esterno.</p>
+<p>Una vista si crea con:</p>
+<pre>create view NomeVista [ (ListaAttributi) ] as SelectSQL</pre>
+<p>La lista di attributi, se presente, dà un nome alle colonne della vista; altrimenti si usano quelli della select.</p>
 <div class="ex">
 <table><caption>Manifesto (relazione di base)</caption><tr><th>CorsoLaurea</th><th>Insegnamento</th><th>Anno</th></tr>
 <tr><td><b>L-31</b></td><td><b>Basi di dati</b></td><td><b>2</b></td></tr><tr><td><b>L-31</b></td><td><b>Programmazione</b></td><td><b>1</b></td></tr><tr><td>L-18</td><td>Economia aziendale</td><td>1</td></tr><tr><td><b>L-31</b></td><td><b>Reti di calcolatori</b></td><td><b>3</b></td></tr><tr><td>L-18</td><td>Marketing</td><td>2</td></tr></table>
@@ -41,6 +44,15 @@
 <pre>σ B=G ( σ A&gt;D (R1 ⋈ R2) ⋈ R3 )</pre>
 </div>
 
+<div class="ex">
+<p>Lo stesso meccanismo in SQL. Lo studente interroga la vista:</p>
+<pre>select Insegnamento from ManifestoInformatica where Anno = 1</pre>
+<p>Il DBMS sostituisce la vista con la sua definizione ed esegue di fatto:</p>
+<pre>select Insegnamento from Manifesto
+where CorsoLaurea = 'L-31' and Anno = 1</pre>
+<p>Risultato: Programmazione. Lo studente non ha mai avuto bisogno di sapere che esiste la tabella Manifesto.</p>
+</div>
+
 <h2>8.4 Vantaggi delle viste</h2>
 <ul>
 <li><b>Sicurezza e semplicità</b>: ogni utente vede solo ciò che gli interessa e che è autorizzato a vedere.</li>
@@ -61,6 +73,8 @@
 <div class="ex">
 <p>Si prova a inserire nella vista ManifestoInformatica la tupla (Sistemi operativi, 2). Nella relazione di base Manifesto quale valore va messo in <b>CorsoLaurea</b>? La vista non ha quella colonna. Se il DBMS mettesse NULL, la nuova riga non soddisferebbe più <code>CorsoLaurea = 'L-31'</code> e sparirebbe dalla vista appena inserita; e se CorsoLaurea fosse <code>not null</code>, l'inserimento violerebbe il vincolo.</p>
 </div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>Relazioni di <b>base</b>: contenuto autonomo; <b>viste</b>: contenuto calcolato da un'interrogazione su altre relazioni.</li><li>Le viste realizzano il <b>livello esterno</b>: indipendenza logica e controllo degli accessi.</li><li>Viste <b>materializzate</b> (memorizzate, ridondanti, rare) e <b>virtuali</b> (ricalcolate a ogni uso, in tutti i DBMS).</li><li>Una vista può usare altre viste purché non ci siano definizioni circolari.</li><li>Una query su una vista si risolve sostituendo la vista con la sua definizione.</li><li>Aggiornare una vista è difficile: non sempre si sa come modificare le relazioni di base; i DBMS lo limitano.</li></ul></div>
 
 {{QUIZ:viste}}
 

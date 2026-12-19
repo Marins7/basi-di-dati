@@ -36,16 +36,24 @@ u{text-decoration-color:var(--mint2);text-decoration-thickness:1.6px;text-underl
 .cover .src{position:relative;font-size:8pt;color:#86a393;margin-top:6mm}
 
 /* indice */
+.mk{position:absolute;font-size:2px;color:transparent;line-height:0;white-space:nowrap}
+a{color:inherit;text-decoration:none}
 .toc{break-before:page}
-.toc h2{font-size:26pt;margin:0 0 8mm;display:block}
-.toc .row{display:grid;grid-template-columns:13mm 1fr 12mm;gap:4mm;align-items:start;padding:4mm 0;border-top:1px solid var(--line);break-inside:avoid}
-.toc .row:last-of-type{border-bottom:1px solid var(--line)}
-.toc .n{font:700 20pt "Space Grotesk";color:var(--mint2);line-height:1}
-.toc .t{font:700 12.5pt "Space Grotesk"}
-.toc .d{font-size:9pt;color:var(--mut);margin-top:1mm}
+.toc h2{font-size:26pt;margin:0 0 6mm;display:block}
+.part-toc{break-inside:avoid;border-top:1px solid var(--line);padding:3.4mm 0 3mm}
+.toc .row{display:grid;grid-template-columns:11mm 1fr 12mm;gap:3mm;align-items:start}
+.toc .n{font:700 19pt "Space Grotesk";color:var(--mint2)!important;font-style:normal!important;line-height:1}
+.toc .t{display:block;font:700 12pt "Space Grotesk"}
+.toc .d{display:block;font-size:8.6pt;color:var(--mut);margin-top:.6mm}
 .toc .pg{font:700 12pt "Space Grotesk";text-align:right}
-.toc .how{margin-top:9mm;background:var(--soft);border-radius:3mm;padding:5mm 6mm;font-size:9.2pt;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.toc .subs{margin:2mm 0 0 14mm;columns:2;column-gap:8mm}
+.toc .subs a{display:flex;align-items:baseline;gap:1.6mm;font-size:8.6pt;padding:.5mm 0;break-inside:avoid}
+.toc .subs b{flex:none;font-family:"Space Grotesk";color:var(--mint2);min-width:7mm}
+.toc .subs .dots{flex:1;border-bottom:1px dotted #b9c2c7;transform:translateY(-1mm);min-width:3mm}
+.toc .subs .p{flex:none;font-weight:600}
+.toc .how{margin-top:7mm;break-inside:avoid;background:var(--soft);border-radius:3mm;padding:5mm 6mm;font-size:9.2pt;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
 .toc .how b{display:block;font-family:"Space Grotesk";font-size:10.5pt;margin-bottom:1.5mm}
+.toc .tip{font-size:8.6pt;color:var(--mut);margin:-3mm 0 5mm}
 .chip{display:inline-block;font:700 7.5pt "Space Grotesk";padding:.5mm 2.4mm;border-radius:99px;background:var(--mint);color:var(--deep)}
 .chip.err{background:#ffd9d5;color:#7a1d17}
 .chip.key{background:var(--deep);color:var(--mint)}
@@ -59,9 +67,10 @@ u{text-decoration-color:var(--mint2);text-decoration-thickness:1.6px;text-underl
 .opener h1{font-size:32pt;margin:8mm 0 4mm;max-width:150mm}
 .opener p.dsc{font-size:12pt;max-width:130mm;color:#1f3d2d;margin:0}
 .opener .secs{position:relative;margin-top:12mm;columns:2;column-gap:10mm;font-size:10pt;max-width:140mm}
-.opener .secs div{break-inside:avoid;padding:1.6mm 0;border-top:1px solid rgba(13,31,23,.2)}
+.opener .secs a{display:block;break-inside:avoid;padding:1.6mm 0;border-top:1px solid rgba(13,31,23,.2)}
 .opener .secs b{font-family:"Space Grotesk";margin-right:2mm}
 
+.opener .totoc{position:relative;margin-top:8mm;font:700 9.5pt "Space Grotesk";align-self:flex-start;background:var(--deep);color:var(--mint);padding:1.8mm 4.5mm;border-radius:99px}
 /* titoli */
 h2{font-size:16pt;margin:9mm 0 3mm;break-after:avoid;break-inside:avoid}
 h2 .sn{display:inline-block;margin-right:2.5mm;font:700 10pt "Space Grotesk";background:var(--deep);color:var(--mint);border-radius:2mm;padding:.8mm 2.2mm;position:relative;top:-1mm}
@@ -97,6 +106,11 @@ caption{caption-side:top;text-align:left;font:700 9pt "Space Grotesk";padding:0 
 .key b:first-child{color:var(--mint);font-family:"Space Grotesk"}
 .key code{background:#1a3528;border-color:#2b5340;color:var(--mint)}
 
+.key ul{margin:1.6mm 0 0;padding-left:5mm}
+.key li{margin-bottom:1.1mm}
+.key.recap{margin-top:8mm;padding:4.5mm 6mm}
+.key.recap>b:first-child{font-size:12pt}
+.key table{margin:2mm 0}
 /* quiz */
 .quiz{break-inside:avoid;margin:10mm 0 0;background:var(--deep);color:#fff;border-radius:4mm;padding:7mm 8mm;position:relative;overflow:hidden}
 .quiz::after{content:"";position:absolute;right:-18mm;top:-18mm;width:55mm;height:55mm;border-radius:50%;background:var(--mint)}
@@ -117,8 +131,9 @@ caption{caption-side:top;text-align:left;font:700 9pt "Space Grotesk";padding:0 
  <p class="src">Basato sulle dispense del corso di Basi di dati (L. Gallo) e su Atzeni, Ceri, Fraternali, Paraboschi, Torlone, <i>Basi di dati</i>, McGraw-Hill. Gli esempi con dati sono ricostruiti per lo studio.</p>
 </section>
 
-<section class="toc">
+<section class="toc" id="indice">
  <h2>Indice</h2>
+ <p class="tip">Clicca su una parte o su una sezione per andare alla pagina.</p>
  {{TOC}}
  <div class="how">
   <div><b>Spiegazione</b>Ogni concetto è introdotto con le definizioni delle lezioni.</div>

@@ -43,6 +43,15 @@ where Padre = 'Franco'</pre>
 <p>Nome dà un valore per ogni tupla, max un valore per tutto l'insieme. Corretta invece: <code>select min(Età), max(Reddito) from Persone</code> → (25, 87).</p>
 </div>
 
+<h3>Aggregati e valori nulli</h3>
+<p><code>sum</code>, <code>avg</code>, <code>max</code>, <code>min</code> e <code>count(Attributo)</code> <b>ignorano i NULL</b>: lavorano solo sui valori presenti. Solo <code>count(*)</code> conta tutte le righe, perché conta le righe e non i valori.</p>
+<div class="ex">
+<p>Su Impiegato2 della parte 5 (6 impiegati, lo stipendio di Gialli è NULL):</p>
+<ul><li><code>select count(*) from Impiegato2</code> → <b>6</b>;</li>
+<li><code>select count(Stipendio) from Impiegato2</code> → <b>5</b> (il NULL non si conta);</li>
+<li><code>select avg(Stipendio) from Impiegato2</code> → (45+36+40+45+80) / 5 = <b>49,2</b>: la media è calcolata su 5 valori, non su 6.</li></ul>
+</div>
+
 <h2>6.2 Raggruppamento: group by</h2>
 <p>Per applicare l'aggregato separatamente a <b>sottoinsiemi</b> di righe si usa <code>group by ListaAttr</code>: le righe con gli stessi valori di quegli attributi formano un gruppo. Nella select possono comparire, oltre agli aggregati, <b>solo attributi della group by</b> (così ogni gruppo ha un valore unico).</p>
 <div class="ex">
@@ -68,6 +77,17 @@ having sum(Stipendio) &gt; 70</pre>
 <p>Non si chiede che ogni stipendio superi 70, ma che lo faccia la somma del gruppo.</p>
 </div>
 <div class="key"><b>Sintassi completa di una query</b><br><code>select ListaAttributiOEspressioni from ListaTabelle [where CondizioniSemplici] [group by ListaAttributiDiRaggruppamento] [having CondizioniAggregate] [order by ListaAttributiDiOrdinamento]</code></div>
+
+<div class="key"><b>Ordine in cui si valuta una query</b> (diverso dall'ordine in cui si scrive): 1) <code>from</code> combina le tabelle; 2) <code>where</code> filtra le singole righe; 3) <code>group by</code> forma i gruppi; 4) <code>having</code> filtra i gruppi; 5) <code>select</code> calcola le colonne e gli aggregati; 6) <code>order by</code> ordina il risultato.</div>
+<div class="ex">
+<p>where e having nella stessa query: «dipartimenti con almeno 2 impiegati che guadagnano più di 38».</p>
+<pre>select Dipart, count(*) as N
+from Impiegato
+where Stipendio &gt; 38
+group by Dipart
+having count(*) &gt;= 2</pre>
+<p>Il where toglie prima Bianchi (36). Gruppi rimasti: Amministrazione (Rossi 45, Verdi 40) → 2; Produzione (Franco 46) → 1; Distribuzione (Neri 45) → 1; Direzione (Rossi 80, Gialli 73) → 2. L'having tiene <b>Amministrazione 2</b> e <b>Direzione 2</b>.</p>
+</div>
 
 <h2>6.4 Operatori insiemistici: union, intersect, except</h2>
 <p>SQL offre <b>union</b> (unione), <b>intersect</b> (intersezione) ed <b>except</b> (differenza, detto anche minus), con lo stesso significato di ∪, ∩, − dell'algebra.</p>
@@ -155,6 +175,14 @@ where Cognome not in (select Cognome from Persona
 <p>La sottoquery dà {Rossi} → Luigia Bianchi, Paolo Verdi.</p>
 </div>
 
+<p>Equivalenze utili: <code>in</code> = <code>= any</code>; <code>not in</code> = <code>&lt;&gt; all</code>; <code>&gt;= all (select A …)</code> dà lo stesso risultato di un confronto con <code>max(A)</code>, purché la sottoquery non restituisca NULL.</p>
+<div class="ex">
+<p>La query «stipendio massimo» di 6.6 si può scrivere anche così:</p>
+<pre>select Cognome from Impiegato
+where Stipendio = (select max(Stipendio) from Impiegato)</pre>
+<p>La sottoquery restituisce un solo valore (80), quindi si può usare il semplice <code>=</code> → Rossi.</p>
+</div>
+
 <h2>6.8 Nidificazione nelle clausole select e from</h2>
 <p>Le sottoquery possono stare anche nella <b>select</b> (alternativa al join, da usare con molta cautela) e nel <b>from</b>. Nel from si compongono catene di interrogazioni: ognuna usa il risultato della precedente come tabella di base, con un valore simile a quello delle viste.</p>
 <ul><li><b>Vantaggio</b> rispetto alle viste: non richiede di aggiungere componenti allo schema (utile a chi non ha il privilegio di creare viste).</li><li><b>Svantaggi</b>: meno chiara, più difficile da mantenere, non supportata da tutti gli interpreti SQL.</li></ul>
@@ -220,5 +248,7 @@ order by Anno</pre>
 <p>Solo gli anni con più di un libro: si aggiunge <code>having count(*) &gt; 1</code> prima di order by. Con questi dati il risultato è <b>vuoto</b>: ogni anno ha un solo libro.</p>
 </div>
 <div class="key"><b>Metodo:</b> analizzare con cura lo schema, costruire la query per passi (prima il join, poi le condizioni, poi l'operatore), e specificare <i>cosa</i> si vuole estrarre, non <i>come</i>: SQL è dichiarativo.</div>
+
+<div class="key recap"><b>Da ricordare</b><ul><li>Gli aggregati (<code>count</code>, <code>sum</code>, <code>avg</code>, <code>max</code>, <code>min</code>) calcolano un valore su un insieme di righe e ignorano i NULL (tranne <code>count(*)</code>).</li><li>Con <code>group by</code> l'aggregato si calcola per ogni gruppo; nella select solo attributi di raggruppamento e aggregati.</li><li><code>where</code> filtra righe, <code>having</code> filtra gruppi (condizioni con aggregati).</li><li><code>union</code>, <code>intersect</code>, <code>except</code> eliminano i duplicati (salvo <code>all</code>); corrispondenza posizionale delle colonne.</li><li>Gli alias sono <b>variabili</b>: due alias sulla stessa tabella permettono di confrontarne le righe tra loro.</li><li>Sottoquery nel where con <code>any</code>, <code>all</code>, <code>in</code>, <code>not in</code>, <code>exists</code>; una sottoquery può usare variabili della query esterna.</li><li><code>order by</code> è sempre l'ultima clausola; il default è <code>asc</code>.</li></ul></div>
 
 {{QUIZ:sqlavanzato}}
